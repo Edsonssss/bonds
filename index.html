@@ -62,6 +62,7 @@
   td.num{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums}
   .tk{font-family:var(--mono);font-weight:700;color:var(--acc);text-decoration:none}
   .tk:hover{text-decoration:underline}
+  .star{color:var(--gold);font-size:.9rem}
   .nm{max-width:230px;overflow:hidden;text-overflow:ellipsis}
   .nm div{overflow:hidden;text-overflow:ellipsis}
   .nm .sub{font-size:.72rem;color:var(--tx3)}
@@ -142,13 +143,16 @@
     </div>
   </div>
   <div class="checks">
+    <label><input type="checkbox" id="best" checked> <b>только «лучшие»</b> (ликвидные, фикс-купон — критерии ниже)</label>
     <label><input type="checkbox" id="unrated"> показывать бумаги без рейтинга</label>
     <label><input type="checkbox" id="traded"> торговались сегодня</label>
     <label><input type="checkbox" id="noqual"> исключить «только для квалифицированных»</label>
     <label><input type="checkbox" id="noamort"> исключить амортизируемые</label>
+    <label><input type="checkbox" id="nosub"> исключить субординированные</label>
   </div>
   <div class="stats">
     <span>Показано: <b id="shown">0</b> из <b id="shownTotal">0</b></span>
+    <span>«лучших» в базе: <b id="cntTop">—</b></span>
     <span>медианная YTM: <b id="medYtm">—</b></span>
     <span>фикс. купон: <b id="cntFix">—</b> · плав.: <b id="cntFloat">—</b></span>
     <span style="cursor:pointer" id="reset">⟲ сбросить фильтры</span>
@@ -182,6 +186,22 @@
       <p>Данные: MOEX ISS (цены, купоны, доходности) и moex.com (рейтинги, флаг КИ). Исторические слепки
       лежат в <code>data/history/</code>. Обновление — ежедневно через GitHub Actions после закрытия основных торгов.
       Страница носит информационный характер и <b>не является инвестиционной рекомендацией</b>.</p>
+      <p><b>Пресет «Лучшие»</b> — консервативная выборка, собранная из методик практиков:
+      <b>фиксированный купон</b> (флоатеры исключены — их будущие выплаты непредсказуемы,
+      как отмечает М. Шардин в разборе поиска ликвидных облигаций на
+      <a href="https://habr.com/ru/articles/893006/" target="_blank" rel="noopener">Хабре</a>);
+      <b>устойчивая ликвидность</b> — в среднем ≥3 сделки в день и ≥5 млн ₽ оборота в день за последние
+      ~15 торговых дней, причём сделки шли минимум в 60% дней (не «разовый всплеск»);
+      <b>объём выпуска ≥1 млрд ₽</b> — мелкие выпуски систематически неликвидны (чек-лист риска перед покупкой,
+      <a href="https://smart-lab.ru/blog/1303306.php" target="_blank" rel="noopener">Smart-Lab</a>);
+      <b>без субординированных</b> — погашаются после остальных кредиторов, повышенный риск
+      (<a href="https://www.alfacapital.ru/analytics/subordy-chto-ehto" target="_blank" rel="noopener">Альфа-Капитал</a>);
+      <b>спред bid/ask ≤3%</b> при наличии котировок; <b>YTM не выше медианы выборки +5 пп</b> — отсекает
+      аномальные котировки («доходность сильно выше рынка без объяснения» — красный флаг из того же чек-листа).
+      Стратегии «фикс-купон + предсказуемый срок» рекомендует и
+      <a href="https://gazprombank.investments/blog/bonds/top-4-strategii-dlya-investitsiy-v-obligatsii" target="_blank" rel="noopener">Газпромбанк Инвестиции</a>.
+      Пороги настраиваются в пайплайне (CLI-флаги --top-*); точные значения и медиана на дату слепка — в
+      <code>meta.top_criteria</code> файла данных. Галочку можно снять, чтобы видеть все 945 бумаг с рейтингом A+.</p>
     </div>
   </details>
 
@@ -210,6 +230,7 @@ const RATING_CLASS = o => o >= 100 ? 'r-aaa' : o >= 85 ? 'r-aa' : o >= 70 ? 'r-a
 const COLS = [
   {key:'secid',  label:'Тикер', num:false, get:b=>b.secid, cell:b=>[
       `<a class="tk" href="https://www.moex.com/ru/bonds/${b.secid}" target="_blank" rel="noopener">${esc(b.secid)}</a>`,
+      b.top ? '<span class="star" title="Пресет «лучшие»: ликвидный выпуск с фиксированным купоном">★</span>' : '',
       b.qualified_only ? '<span class="tag ki" title="Только для квалифицированных инвесторов">КИ</span>' : ''
     ].join(' ')},
   {key:'shortname', label:'Название', num:false, get:b=>b.shortname||'', cell:b=>`
@@ -244,6 +265,10 @@ const COLS = [
       const k=b.offer_kind==='put'?'put':b.offer_kind==='call'?'call':'';
       return fmtDate(b.offer_date)+(k?` <span class="tag" title="${k==='put'?'Оферта с правом выкупа (put)':'Call-оферта'}">${k}</span>`:'');}},
   {key:'valtoday_mln', label:'Объём, млн ₽', num:true, extra:true, get:b=>b.valtoday_mln??0, cell:b=>fmt(b.valtoday_mln||0)},
+  {key:'avg_trades_15d', label:'Сделок/день (15д)', num:true, extra:true, get:b=>b.avg_trades_15d??-1, cell:b=>b.avg_trades_15d==null?'—':b.avg_trades_15d.toFixed(1)},
+  {key:'avg_volume_mln_15d', label:'Оборот/день, млн ₽ (15д)', num:true, extra:true, get:b=>b.avg_volume_mln_15d??-1, cell:b=>b.avg_volume_mln_15d==null?'—':fmt2(b.avg_volume_mln_15d)},
+  {key:'active_days_ratio', label:'Дней со сделками', num:true, extra:true, get:b=>b.active_days_ratio??-1, cell:b=>b.active_days_ratio==null?'—':Math.round(b.active_days_ratio*100)+'%'},
+  {key:'spread_pct', label:'Спред, %', num:true, extra:true, get:b=>b.spread_pct??9999, cell:b=>b.spread_pct==null?'—':b.spread_pct.toFixed(2)},
   {key:'issue_value_bln', label:'Выпуск, млрд ₽', num:true, extra:true, get:b=>b.issue_value_bln??0, cell:b=>b.issue_value_bln==null?'—':b.issue_value_bln.toFixed(2)},
   {key:'listlevel', label:'Листинг', num:true, extra:true, get:b=>b.listlevel??0, cell:b=>b.listlevel?'Ур. '+b.listlevel:'—'},
 ];
@@ -251,8 +276,8 @@ const COLS = [
 const EXTRA_KEY='bondscreener.extra', SORT_KEY='bondscreener.sort';
 const state={
   q:'', minR:75, ct:'all', ymin:null, ymax:null, mmax:null,
-  unrated:false, traded:false, noqual:false, noamort:false,
-  extras:JSON.parse(localStorage.getItem(EXTRA_KEY)||'["duration_years","accint","offer_date","valtoday_mln"]'),
+  best:true, unrated:false, traded:false, noqual:false, noamort:false, nosub:false,
+  extras:JSON.parse(localStorage.getItem(EXTRA_KEY)||'["duration_years","accint","offer_date","valtoday_mln","avg_trades_15d","avg_volume_mln_15d","spread_pct"]'),
   sort:JSON.parse(localStorage.getItem(SORT_KEY)||'{"key":"ytm","dir":-1}')
 };
 
@@ -266,6 +291,7 @@ function fmtDate(d){const p=d.split('-');return p.length===3?`${p[2]}.${p[1]}.${
 function filtered(){
   const q=state.q.trim().toLowerCase();
   return ALL.filter(b=>{
+    if(state.best && !b.top) return false;
     const r=b.rating_issue, ord=r?r.ordinal:null;
     if(state.minR>0){ if(ord==null) return false; if(ord<state.minR) return false; }
     if(!state.unrated && ord==null) return false;
@@ -277,6 +303,7 @@ function filtered(){
     if(state.traded && !(b.numtrades>0)) return false;
     if(state.noqual && b.qualified_only) return false;
     if(state.noamort && b.amortizing) return false;
+    if(state.nosub && b.subordinated) return false;
     if(q && ![b.secid,b.isin,b.shortname,b.secname].filter(Boolean).join(' ').toLowerCase().includes(q)) return false;
     return true;
   });
@@ -325,6 +352,7 @@ function render(){
   const rows=sorted(filtered());
   document.getElementById('shown').textContent=rows.length;
   document.getElementById('shownTotal').textContent=ALL.length;
+  document.getElementById('cntTop').textContent=ALL.filter(b=>b.top).length;
   const ytms=rows.map(b=>b.ytm).filter(v=>v!=null).sort((a,b)=>a-b);
   document.getElementById('medYtm').textContent=ytms.length?ytms[Math.floor(ytms.length/2)].toFixed(2)+'%':'—';
   document.getElementById('cntFix').textContent=rows.filter(b=>b.coupon_type&&b.coupon_type.startsWith('fix')).length;
@@ -352,13 +380,13 @@ function bind(){
   document.getElementById('ct').addEventListener('change',e=>{state.ct=e.target.value;render();});
   bindInput('ymin','ymin'); bindInput('ymax','ymax'); bindInput('mmax','mmax');
   const bindChk=(id,f)=>{document.getElementById(id).addEventListener('change',e=>{state[f]=e.target.checked;render();});};
-  bindChk('unrated','unrated'); bindChk('traded','traded'); bindChk('noqual','noqual'); bindChk('noamort','noamort');
+  bindChk('best','best'); bindChk('unrated','unrated'); bindChk('traded','traded'); bindChk('noqual','noqual'); bindChk('noamort','noamort'); bindChk('nosub','nosub');
   document.getElementById('reset').onclick=()=>{
-    Object.assign(state,{q:'',minR:75,ct:'all',ymin:null,ymax:null,mmax:null,unrated:false,traded:false,noqual:false,noamort:false,sort:{key:'ytm',dir:-1}});
+    Object.assign(state,{q:'',minR:75,ct:'all',ymin:null,ymax:null,mmax:null,best:true,unrated:false,traded:false,noqual:false,noamort:false,nosub:false,sort:{key:'ytm',dir:-1}});
     document.getElementById('q').value=''; document.getElementById('minR').value='75';
     document.getElementById('ct').value='all'; document.getElementById('ymin').value='';
     document.getElementById('ymax').value=''; document.getElementById('mmax').value='';
-    ['unrated','traded','noqual','noamort'].forEach(id=>document.getElementById(id).checked=false);
+    ['best','unrated','traded','noqual','noamort','nosub'].forEach(id=>document.getElementById(id).checked=(id==='best'));
     localStorage.setItem(SORT_KEY,JSON.stringify(state.sort));
     render();
   };

@@ -22,6 +22,7 @@ import datetime as dt
 import gzip
 import json
 import os
+import re
 import ssl
 import sys
 import time
@@ -40,6 +41,10 @@ ISS_BOARD_URL = ("https://iss.moex.com/iss/engines/stock/markets/bonds/boards/TQ
 BOND_PAGE_URL = "https://www.moex.com/ru/bonds/{secid}"
 ISS_COUPONS_URL = ("https://iss.moex.com/iss/securities/{secid}/coupons.json"
                    "?iss.meta=off&iss.only=coupons")
+ISS_HISTORY_URL = ("https://iss.moex.com/iss/history/engines/stock/markets/bonds/boards/TQCB/"
+                   "securities/{secid}.json?iss.meta=off&iss.only=history"
+                   "&from={frm}&until={until}&limit=25")
+HISTORY_WINDOW_DAYS = 21   # календарных дней ≈ 15 торговых сессий
 
 HISTORY_DAYS = 180          # сколько дневных слепков хранить
 ROTATION_DEFAULT = 80       # сколько cached-рейтингов обновлять за запуск
@@ -307,6 +312,44 @@ def coupon_kind_from_schedule(secid: str, insecure: bool) -> str:
     return "unknown"
 
 
+# ----------------------------------------------------------------------------- liquidity history
+def fetch_history_stats(secid: str, insecure: bool, frm: str, until: str):
+    """Устойчивая ликвидность по ISS history: число сделок и оборот за последние
+    ~15 торговых дней (подход М. Шардина: сделки должны идти регулярно, а не
+    разовым всплеском; habr.com/ru/articles/893006)."""
+    d = iss_json(ISS_HISTORY_URL.format(secid=secid, frm=frm, until=until), insecure)
+    hist = d.get("history") or {}
+    cols = hist.get("columns") or []
+    rows = hist.get("data") or []
+    n = act = 0
+    trades_sum = 0
+    value_sum = 0.0
+    for r in rows:
+        m = dict(zip(cols, r))
+        t = m.get("NUMTRADES") or 0
+        n += 1
+        trades_sum += t
+        value_sum += (m.get("VALUE") or 0)
+        if t > 0:
+            act += 1
+    if not n:
+        return None
+    return {
+        "hist_days": n,
+        "avg_trades_15d": round(trades_sum / n, 1),
+        "avg_volume_mln_15d": round(value_sum / n / 1e6, 2),
+        "active_days_ratio": round(act / n, 2),
+    }
+
+
+def _median(vals):
+    v = sorted(vals)
+    n = len(v)
+    if not n:
+        return None
+    return v[n // 2] if n % 2 else (v[n // 2 - 1] + v[n // 2]) / 2
+
+
 # ----------------------------------------------------------------------------- main
 def build_record(sec, md, cached):
     isin = sec.get("ISIN") or sec.get("SECID")
@@ -367,11 +410,20 @@ def build_record(sec, md, cached):
         "offer_price": md.get("OFFER"),
         "issuesize": issuesize,
         "issue_value_bln": round(issuesize * face / 1e9, 2) if issuesize and face else None,
+        "spread_pct": (lambda b, o: round((o - b) / ((o + b) / 2) * 100, 2)
+                       if b and o and b > 0 and o > 0 and o > b else None)(md.get("BID"), md.get("OFFER")),
+        "subordinated": bool(re.search(r"субор|subor", (sec.get("SECNAME") or "") + " " +
+                                       (sec.get("SHORTNAME") or ""), re.IGNORECASE)),
         "amortizing": "Амортизируемая" in subtype,
         "bondtype": subtype or None,
         "qualified_only": bool(cached.get("qualified_only")) if cached else None,
         "rating_issue": issue_best,
         "rating_issuer": issuer_best,
+        "hist_days": None,
+        "avg_trades_15d": None,
+        "avg_volume_mln_15d": None,
+        "active_days_ratio": None,
+        "top": False,
     }
 
 
@@ -413,6 +465,18 @@ def main():
     ap.add_argument("--coupon-cap", type=int, default=80,
                     help="сколько бумаг за запуск уточнять по купонному графику ISS")
     ap.add_argument("--skip-history", action="store_true")
+    ap.add_argument("--top-trades", type=float, default=3.0,
+                    help="пресет «лучшие»: среднее число сделок в день за окно")
+    ap.add_argument("--top-volume", type=float, default=5.0,
+                    help="пресет «лучшие»: средний оборот в день, млн ₽")
+    ap.add_argument("--top-active", type=float, default=0.6,
+                    help="пресет «лучшие»: доля дней со сделками в окне")
+    ap.add_argument("--top-issue", type=float, default=1.0,
+                    help="пресет «лучшие»: минимальный объём выпуска, млрд ₽")
+    ap.add_argument("--top-spread", type=float, default=3.0,
+                    help="пресет «лучшие»: максимальный спред bid/ask, %% (если есть котировки)")
+    ap.add_argument("--top-ytm-gap", type=float, default=5.0,
+                    help="пресет «лучшие»: потолок YTM над медианой выборки, пп")
     args = ap.parse_args()
 
     print("1/5 ISS: загрузка режима TQCB ...", flush=True)
@@ -507,12 +571,69 @@ def main():
             records.append(rec)
     records.sort(key=lambda r: (-(r["ytm"] or 0)))
 
+    # 4b/5 устойчивая ликвидность за ~15 торговых дней (1 запрос на бумагу к ISS history)
+    frm = (dt.date.today() - dt.timedelta(days=HISTORY_WINDOW_DAYS)).isoformat()
+    until = dt.date.today().isoformat()
+    hist = {}
+    with ThreadPoolExecutor(max_workers=args.threads) as pool:
+        futs = {pool.submit(fetch_history_stats, r["secid"], args.insecure, frm, until): r["secid"]
+                for r in records}
+        for i, fut in enumerate(as_completed(futs), 1):
+            try:
+                st = fut.result()
+                if st:
+                    hist[futs[fut]] = st
+            except Exception:  # noqa: BLE001
+                pass
+            if i % 100 == 0:
+                print(f"    {i}/{len(records)}", flush=True)
+    for r in records:
+        r.update(hist.get(r["secid"]) or {})
+    print(f"    историю торгов получили по {len(hist)} бумагам", flush=True)
+
+    # 4c/5 пресет «лучшие» — критерии и источники в README и meta.top_criteria
+    med = _median([r["ytm"] for r in records if r.get("ytm")]) or 0
+    ytm_cap = med + args.top_ytm_gap
+    for r in records:
+        r["top"] = bool(
+            r["coupon_type"] in ("fix", "fix_unknown")
+            and (r.get("avg_trades_15d") or 0) >= args.top_trades
+            and (r.get("avg_volume_mln_15d") or 0) >= args.top_volume
+            and (r.get("active_days_ratio") or 0) >= args.top_active
+            and (r.get("issue_value_bln") or 0) >= args.top_issue
+            and not r.get("subordinated")
+            and (r.get("spread_pct") is None or r.get("spread_pct") <= args.top_spread)
+            and r.get("ytm") is not None and 0 < r["ytm"] <= ytm_cap
+        )
+    n_top = sum(1 for r in records if r["top"])
+    print(f"    пресет «лучшие»: {n_top} бумаг (медиана YTM {med:.2f}%, потолок {ytm_cap:.2f}%)", flush=True)
+
     bonds_doc = {
         "meta": {
             "generated_at": now_iso,
             "board": "TQCB",
             "market": "Мосбиржа, режим Т+: облигации — безадресные (корпоративные, рублёвые)",
             "min_rating": "ruA и выше (национальная шкала; порог ordinal >= %d)" % args.min_ordinal,
+            "top_criteria": {
+                "description": ("Пресет «лучшие»: фиксированный купон (флоатеры исключены); устойчивая "
+                                "ликвидность — в среднем ≥%.0f сделки/день и ≥%.1f млн ₽/день за последние "
+                                "~15 торговых дней, сделки в ≥%.0f%% дней; объём выпуска ≥%.1f млрд ₽; не "
+                                "субординированная; спред bid/ask ≤%.0f%% (если есть котировки); YTM не выше "
+                                "медианы выборки +%.0f пп (отсечение аномальных котировок)."
+                                % (args.top_trades, args.top_volume, args.top_active * 100,
+                                   args.top_issue, args.top_spread, args.top_ytm_gap)),
+                "thresholds": {"avg_trades_15d": args.top_trades, "avg_volume_mln_15d": args.top_volume,
+                               "active_days_ratio": args.top_active, "issue_value_bln": args.top_issue,
+                               "spread_pct": args.top_spread, "ytm_cap_over_median": args.top_ytm_gap,
+                               "median_ytm": round(med, 2)},
+                "count_top": n_top,
+                "based_on": [
+                    "https://habr.com/ru/articles/893006/ (М. Шардин, поиск ликвидных облигаций: сделки каждый день, оборот за окно)",
+                    "https://smart-lab.ru/blog/1303306.php (чек-лист риска: объём выпуска, оферта/амортизация, красные флаги)",
+                    "https://gazprombank.investments/blog/bonds/top-4-strategii-dlya-investitsiy-v-obligatsii (фиксированный купон, предсказуемый срок)",
+                    "https://www.alfacapital.ru/analytics/subordy-chto-ehto (субординированные — только для квалов, повышенный риск)",
+                ],
+            },
             "count": len(records),
             "sources": {
                 "iss": ISS_BOARD_URL,
@@ -551,8 +672,8 @@ def main():
     n_fix = sum(1 for r in records if r["coupon_type"].startswith("fix"))
     n_qual = sum(1 for r in records if r["qualified_only"])
     n_offer = sum(1 for r in records if r["offer_date"])
-    print(f"5/5 Готово. фикс/флоат: {n_fix}/{n_float}, с офертой: {n_offer}, "
-          f"только для квалов: {n_qual}", flush=True)
+    print(f"5/5 Готово. всего: {len(records)}, «лучших»: {n_top}. фикс/флоат: {n_fix}/{n_float}, "
+          f"с офертой: {n_offer}, только для квалов: {n_qual}", flush=True)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Облигации Мосбиржи TQCB — скринер (рейтинг A и выше)</title>
+<meta name="description" content="Скринер рублёвых корпоративных облигаций Московской биржи (TQCB) с кредитным рейтингом A и выше: цена, купон, доходность к погашению, погашение. Данные обновляются ежедневно.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b0f14'/%3E%3Crect x='7' y='9' width='5' height='14' rx='1.5' fill='%234ea3ff'/%3E%3Crect x='13.5' y='13' width='5' height='10' rx='1.5' fill='%23e3b341'/%3E%3Crect x='20' y='6' width='5' height='17' rx='1.5' fill='%233fd07a'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#0b0f14; --bg2:#11161d; --card:#151b24; --card2:#1a2230;
+    --line:#232c3a; --line2:#2c3746;
+    --tx:#dbe4ee; --tx2:#8b98a9; --tx3:#5f6b7a;
+    --acc:#4ea3ff; --gold:#e3b341; --green:#3fd07a; --red:#ff6b6b;
+    --mono:ui-monospace,'Cascadia Mono',Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:linear-gradient(180deg,var(--bg) 0%,var(--bg2) 100%);
+    color:var(--tx);
+    font:15px/1.45 system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+    min-height:100vh;
+  }
+  .wrap{max-width:1280px;margin:0 auto;padding:clamp(12px,2.5vw,28px)}
+
+  header.hero{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between;margin-bottom:14px}
+  h1{font-size:clamp(1.35rem,3.6vw,2.1rem);margin:0 0 4px;font-weight:700;letter-spacing:.2px}
+  h1 .accent{color:var(--gold)}
+  .sub{color:var(--tx2);font-size:clamp(.85rem,1.6vw,.95rem)}
+  .meta-line{color:var(--tx2);font-size:.85rem}
+  .meta-line b{color:var(--tx)}
+
+  .toolbar{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;
+    background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px}
+  .tb-field{display:flex;flex-direction:column;gap:4px;min-width:0}
+  .tb-field label{font-size:.72rem;color:var(--tx2);text-transform:uppercase;letter-spacing:.06em}
+  input[type=text],input[type=search],select{
+    background:var(--bg);color:var(--tx);border:1px solid var(--line2);border-radius:8px;
+    padding:7px 9px;font-size:.92rem;width:100%;outline:none}
+  input:focus,select:focus{border-color:var(--acc)}
+  .checks{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin-bottom:8px;font-size:.86rem;color:var(--tx2)}
+  .checks label{display:flex;gap:6px;align-items:center;cursor:pointer}
+  .checks input{accent-color:var(--acc)}
+  .stats{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;font-size:.85rem;color:var(--tx2);margin:2px 0 10px}
+  .stats b{color:var(--tx);font-variant-numeric:tabular-nums}
+  .extra-toggles{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+  .chip{background:var(--card);border:1px solid var(--line2);color:var(--tx2);border-radius:999px;
+    padding:4px 11px;font-size:.8rem;cursor:pointer;user-select:none;transition:.15s}
+  .chip.on{color:#fff;background:var(--card2);border-color:var(--acc)}
+
+  .table-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+  table{border-collapse:collapse;width:100%;min-width:980px;font-size:.88rem}
+  thead th{
+    position:sticky;top:0;z-index:2;background:var(--card2);color:var(--tx2);
+    font-weight:600;font-size:.74rem;text-transform:uppercase;letter-spacing:.05em;
+    padding:9px 10px;border-bottom:1px solid var(--line2);cursor:pointer;white-space:nowrap;text-align:left}
+  thead th.num{text-align:right}
+  thead th .arr{color:var(--acc);font-size:.7rem}
+  tbody td{padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap;vertical-align:middle}
+  tbody tr:hover{background:#1b2534}
+  td.num{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums}
+  .tk{font-family:var(--mono);font-weight:700;color:var(--acc);text-decoration:none}
+  .tk:hover{text-decoration:underline}
+  .nm{max-width:230px;overflow:hidden;text-overflow:ellipsis}
+  .nm div{overflow:hidden;text-overflow:ellipsis}
+  .nm .sub{font-size:.72rem;color:var(--tx3)}
+  .badge{display:inline-block;border-radius:6px;padding:2px 7px;font-size:.78rem;font-weight:600;font-family:var(--mono)}
+  .r-aaa{background:#0e2f1c;color:#3fd07a;border:1px solid #1d5c38}
+  .r-aa{background:#0d2b1a;color:#56d364;border:1px solid #245c39}
+  .r-a{background:#2e2508;color:#e3b341;border:1px solid #6b5518}
+  .r-bbb{background:#2d1b07;color:#e0823f;border:1px solid #6b3c17}
+  .r-low{background:#2b1010;color:#ff7b7b;border:1px solid #6b2222}
+  .tag{display:inline-block;border-radius:6px;padding:2px 7px;font-size:.74rem;color:var(--tx2);background:var(--bg);border:1px solid var(--line2)}
+  .tag.fix{color:#79c0ff;border-color:#1f4b77}
+  .tag.float{color:#d2a8ff;border-color:#4a3670}
+  .tag.ki{color:#ffb190;border-color:#804d33}
+  .warn{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:12px 0;color:var(--tx2)}
+  footer{color:var(--tx3);font-size:.8rem;margin-top:18px;line-height:1.6}
+  footer a{color:var(--acc);text-decoration:none}
+  details.about{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-top:14px;color:var(--tx2);font-size:.9rem}
+  details.about summary{cursor:pointer;color:var(--tx);font-weight:600}
+  details.about div{margin-top:8px;max-width:900px}
+  .ytm-hi{color:#7ee787}
+  .px-dn{color:#ff7b7b;font-size:.74rem}
+  .px-up{color:#3fd07a;font-size:.74rem}
+  .spinner{margin:40px auto;text-align:center;color:var(--tx2)}
+  @media (max-width:640px){
+    .wrap{padding:10px}
+    table{font-size:.82rem;min-width:880px}
+    tbody td,thead th{padding:7px 8px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div>
+      <h1>Облигации Мосбиржи · <span class="accent">рейтинг A и выше</span></h1>
+      <div class="sub">Рублёвые корпоративные облигации режима T+ (TQCB) · фильтр по кредитному рейтингу выпуска · ежедневное обновление</div>
+    </div>
+    <div class="meta-line">Данные на: <b id="updated">—</b> · бумаг в базе: <b id="total">—</b></div>
+  </header>
+
+  <div class="toolbar">
+    <div class="tb-field" style="grid-column:span 2">
+      <label for="q">Поиск (тикер, название, ISIN)</label>
+      <input type="search" id="q" placeholder="например: Роснефть, RU000A10GJ07…" autocomplete="off">
+    </div>
+    <div class="tb-field">
+      <label for="minR">Рейтинг не ниже</label>
+      <select id="minR">
+        <option value="100">ruAAA</option>
+        <option value="95">ruAA+</option>
+        <option value="90">ruAA</option>
+        <option value="85">ruAA−</option>
+        <option value="80">ruA+</option>
+        <option value="75" selected>ruA</option>
+        <option value="70">ruA−</option>
+        <option value="0">любой (вкл. без рейтинга)</option>
+      </select>
+    </div>
+    <div class="tb-field">
+      <label for="ct">Купон</label>
+      <select id="ct">
+        <option value="all">Все</option>
+        <option value="fix">Фиксированный</option>
+        <option value="float">Плавающий</option>
+      </select>
+    </div>
+    <div class="tb-field">
+      <label for="ymin">YTM ≥, %</label>
+      <input type="text" id="ymin" inputmode="decimal" placeholder="—">
+    </div>
+    <div class="tb-field">
+      <label for="ymax">YTM ≤, %</label>
+      <input type="text" id="ymax" inputmode="decimal" placeholder="—">
+    </div>
+    <div class="tb-field">
+      <label for="mmax">Срок ≤, лет</label>
+      <input type="text" id="mmax" inputmode="decimal" placeholder="—">
+    </div>
+  </div>
+  <div class="checks">
+    <label><input type="checkbox" id="unrated"> показывать бумаги без рейтинга</label>
+    <label><input type="checkbox" id="traded"> торговались сегодня</label>
+    <label><input type="checkbox" id="noqual"> исключить «только для квалифицированных»</label>
+    <label><input type="checkbox" id="noamort"> исключить амортизируемые</label>
+  </div>
+  <div class="stats">
+    <span>Показано: <b id="shown">0</b> из <b id="shownTotal">0</b></span>
+    <span>медианная YTM: <b id="medYtm">—</b></span>
+    <span>фикс. купон: <b id="cntFix">—</b> · плав.: <b id="cntFloat">—</b></span>
+    <span style="cursor:pointer" id="reset">⟲ сбросить фильтры</span>
+  </div>
+  <div class="extra-toggles" id="extraCols"></div>
+
+  <div class="table-scroll">
+    <table id="tbl">
+      <thead><tr id="thr"></tr></thead>
+      <tbody id="tb"></tbody>
+    </table>
+  </div>
+  <div class="spinner" id="loader">Загрузка данных…</div>
+  <div class="warn" id="err" style="display:none"></div>
+
+  <details class="about" open>
+    <summary>Что означают колонки и как пользоваться</summary>
+    <div>
+      <p><b>Рейтинг выпуска</b> — максимальный кредитный рейтинг выпуска облигаций по национальной шкале
+      (АКРА «AAA(RU)» ≈ ruAAA, Эксперт РА «ruAAA» и т. п.; агентство показывается при наведении).
+      По умолчанию отобраны бумаги <b>ruA и выше</b>; порог меняется селектором. Бумаги без рейтинга
+      по умолчанию скрыты.</p>
+      <p><b>Цена</b> — в процентах от номинала (последняя сделка, при отсутствии сделок — средневзвешенная/предыдущая).
+      <b>Купон</b> — ставка годовых и размер выплаты в рублях на один купон (период — при наведении).
+      Тип: <b>фиксированный</b> (все будущие купоны известны), <b>фикс. с необъявленными купонами</b>,
+      <b>плавающий</b> (ключевая ставка, RUONIA, ИПЦ), <b>без купона</b>.
+      <b>YTM</b> — эффективная доходность к погашению по данным биржи, % годовых (для бумаг с офертой см. колонку «Оферта»).
+      <b>Дюрация</b> — чувствительность к ставкам, лет. <b>НКД</b> — накопленный купонный доход, руб.
+      <b>Объём</b> — оборот торгов за день (ликвидность). <b>КИ</b> — бумага доступна только квалифицированным инвесторам.
+      <b>Аморт.</b> — номинал гасится частями в течение срока обращения.</p>
+      <p>Данные: MOEX ISS (цены, купоны, доходности) и moex.com (рейтинги, флаг КИ). Исторические слепки
+      лежат в <code>data/history/</code>. Обновление — ежедневно через GitHub Actions после закрытия основных торгов.
+      Страница носит информационный характер и <b>не является инвестиционной рекомендацией</b>.</p>
+    </div>
+  </details>
+
+  <footer>
+    Источники: <a href="https://www.moex.com" rel="noopener" target="_blank">Московская биржа</a> (ISS API, moex.com) ·
+    обновление данных: GitHub Actions (cron ежедневно, 19:30 МСК) ·
+    скринер: статическая страница без сборки. Перед покупкой проверьте условия выпуска у эмитента/брокера.
+  </footer>
+</div>
+
+<script>
+'use strict';
+const COUPON_LABEL = {
+  fix: 'фикс.', fix_unknown: 'фикс.*', float: 'плав.',
+  none: 'без купона', unknown: 'н/д'
+};
+const COUPON_TITLE = {
+  fix: 'Фиксированный купон (будущие выплаты известны)',
+  fix_unknown: 'Фиксированный купон; часть будущих выплат ещё не объявлена',
+  float: 'Плавающий купон (ключевая ставка / RUONIA / ИПЦ и т. п.)',
+  none: 'Без купонных выплат',
+  unknown: 'Тип купона не определён'
+};
+const RATING_CLASS = o => o >= 100 ? 'r-aaa' : o >= 85 ? 'r-aa' : o >= 70 ? 'r-a' : o >= 55 ? 'r-bbb' : 'r-low';
+
+const COLS = [
+  {key:'secid',  label:'Тикер', num:false, get:b=>b.secid, cell:b=>[
+      `<a class="tk" href="https://www.moex.com/ru/bonds/${b.secid}" target="_blank" rel="noopener">${esc(b.secid)}</a>`,
+      b.qualified_only ? '<span class="tag ki" title="Только для квалифицированных инвесторов">КИ</span>' : ''
+    ].join(' ')},
+  {key:'shortname', label:'Название', num:false, get:b=>b.shortname||'', cell:b=>`
+    <div class="nm"><div title="${esc(b.secname||'')}">${esc(b.shortname||'')}</div><div class="sub">${esc(b.isin||'')}</div></div>`},
+  {key:'rating', label:'Рейтинг', num:true, get:b=>b.rating_issue? b.rating_issue.ordinal : -1, cell:b=>{
+      const r=b.rating_issue;
+      return r? `<span class="badge ${RATING_CLASS(r.ordinal)}" title="${esc(r.agency||'')}, ${esc(r.date||'')}">${esc(r.level)}</span>` : '<span class="tag">н/д</span>';
+    }},
+  {key:'price', label:'Цена, %', num:true, get:b=>b.price??-1, cell:b=>{
+      const ch=b.price_change_pct;
+      const ar=(ch==null||ch===0)?'':` <span class="${ch>0?'px-up':'px-dn'}">${ch>0?'▲':'▼'}${Math.abs(ch).toFixed(2)}</span>`;
+      return (b.price==null?'—':b.price.toFixed(2))+ar;}},
+  {key:'facevalue', label:'Номинал, ₽', num:true, get:b=>b.facevalue??0, cell:b=>fmt(b.facevalue)},
+  {key:'coupon_percent', label:'Купон, % год.', num:true, get:b=>b.coupon_percent??-1, cell:b=>{
+      if(b.coupon_type==='none') return '—';
+      return b.coupon_percent==null?'—':b.coupon_percent.toFixed(2)+'%';}},
+  {key:'coupon_value', label:'Купон, ₽/выплата', num:true, get:b=>b.coupon_value??-1, cell:b=>{
+      if(b.coupon_type==='none') return '—';
+      return b.coupon_value==null?'—':fmt2(b.coupon_value);}},
+  {key:'coupon_type', label:'Купон', num:false, get:b=>b.coupon_type, cell:b=>
+      `<span class="tag ${b.coupon_type==='float'?'float':b.coupon_type&&b.coupon_type.startsWith('fix')?'fix':''}" title="${COUPON_TITLE[b.coupon_type]||''}">${COUPON_LABEL[b.coupon_type]||'н/д'}</span>`},
+  {key:'ytm', label:'YTM, %', num:true, get:b=>b.ytm??-999, cell:b=>
+      b.ytm==null?'—':`<b class="ytm-hi">${b.ytm.toFixed(2)}</b>`},
+  {key:'maturity', label:'Погашение', num:true, get:b=>b.years_to_maturity??9999, cell:b=>{
+      if(!b.maturity) return '—';
+      const y=b.years_to_maturity==null?'':` <span class="sub" style="color:var(--tx3)">${(Math.round(b.years_to_maturity*12)/12).toFixed(1)} л</span>`;
+      return fmtDate(b.maturity)+y;}},
+  {key:'duration_years', label:'Дюрация, л', num:true, extra:true, get:b=>b.duration_years??-1, cell:b=>b.duration_years==null?'—':b.duration_years.toFixed(2)},
+  {key:'accint', label:'НКД, ₽', num:true, extra:true, get:b=>b.accint??0, cell:b=>fmt2(b.accint||0)},
+  {key:'offer_date', label:'Оферта', num:true, extra:true, get:b=>b.offer_date||'9999', cell:b=>{
+      if(!b.offer_date) return '—';
+      const k=b.offer_kind==='put'?'put':b.offer_kind==='call'?'call':'';
+      return fmtDate(b.offer_date)+(k?` <span class="tag" title="${k==='put'?'Оферта с правом выкупа (put)':'Call-оферта'}">${k}</span>`:'');}},
+  {key:'valtoday_mln', label:'Объём, млн ₽', num:true, extra:true, get:b=>b.valtoday_mln??0, cell:b=>fmt(b.valtoday_mln||0)},
+  {key:'issue_value_bln', label:'Выпуск, млрд ₽', num:true, extra:true, get:b=>b.issue_value_bln??0, cell:b=>b.issue_value_bln==null?'—':b.issue_value_bln.toFixed(2)},
+  {key:'listlevel', label:'Листинг', num:true, extra:true, get:b=>b.listlevel??0, cell:b=>b.listlevel?'Ур. '+b.listlevel:'—'},
+];
+
+const EXTRA_KEY='bondscreener.extra', SORT_KEY='bondscreener.sort';
+const state={
+  q:'', minR:75, ct:'all', ymin:null, ymax:null, mmax:null,
+  unrated:false, traded:false, noqual:false, noamort:false,
+  extras:JSON.parse(localStorage.getItem(EXTRA_KEY)||'["duration_years","accint","offer_date","valtoday_mln"]'),
+  sort:JSON.parse(localStorage.getItem(SORT_KEY)||'{"key":"ytm","dir":-1}')
+};
+
+let ALL=[];
+
+function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function fmt(v){return v==null?'—':new Intl.NumberFormat('ru-RU').format(v);}
+function fmt2(v){return v==null?'—':new Intl.NumberFormat('ru-RU',{maximumFractionDigits:2}).format(v);}
+function fmtDate(d){const p=d.split('-');return p.length===3?`${p[2]}.${p[1]}.${p[0]}`:d;}
+
+function filtered(){
+  const q=state.q.trim().toLowerCase();
+  return ALL.filter(b=>{
+    const r=b.rating_issue, ord=r?r.ordinal:null;
+    if(state.minR>0){ if(ord==null) return false; if(ord<state.minR) return false; }
+    if(!state.unrated && ord==null) return false;
+    if(state.ct==='fix' && !(b.coupon_type&&b.coupon_type.startsWith('fix'))) return false;
+    if(state.ct==='float' && b.coupon_type!=='float') return false;
+    if(state.ymin!=null && (b.ytm==null||b.ytm<state.ymin)) return false;
+    if(state.ymax!=null && (b.ytm==null||b.ytm>state.ymax)) return false;
+    if(state.mmax!=null && (b.years_to_maturity==null||b.years_to_maturity>state.mmax)) return false;
+    if(state.traded && !(b.numtrades>0)) return false;
+    if(state.noqual && b.qualified_only) return false;
+    if(state.noamort && b.amortizing) return false;
+    if(q && ![b.secid,b.isin,b.shortname,b.secname].filter(Boolean).join(' ').toLowerCase().includes(q)) return false;
+    return true;
+  });
+}
+
+function sorted(rows){
+  const {key,dir}=state.sort;
+  const col=COLS.find(c=>c.key===key)||COLS[8];
+  return rows.slice().sort((a,b)=>{
+    const va=col.get(a), vb=col.get(b);
+    if(typeof va==='string'||typeof vb==='string') return String(va).localeCompare(String(vb),'ru')*dir;
+    return ((va??0)-(vb??0))*dir;
+  });
+}
+
+function renderHead(){
+  const tr=document.getElementById('thr');
+  tr.innerHTML=COLS.filter(c=>!c.extra||state.extras.includes(c.key)).map(c=>{
+    const arr=state.sort.key===c.key?` <span class="arr">${state.sort.dir>0?'▲':'▼'}</span>`:'';
+    return `<th class="${c.num?'num':''}" data-k="${c.key}">${c.label}${arr}</th>`;
+  }).join('');
+  tr.querySelectorAll('th').forEach(th=>th.onclick=()=>{
+    const k=th.dataset.k;
+    if(state.sort.key===k) state.sort.dir*=-1;
+    else {state.sort.key=k; state.sort.dir=(COLS.find(c=>c.key===k).num?-1:1);}
+    localStorage.setItem(SORT_KEY,JSON.stringify(state.sort));
+    render();
+  });
+}
+
+function renderExtras(){
+  const box=document.getElementById('extraCols');
+  box.innerHTML=COLS.filter(c=>c.extra).map(c=>
+    `<span class="chip ${state.extras.includes(c.key)?'on':''}" data-k="${c.key}">${c.label}</span>`).join('');
+  box.querySelectorAll('.chip').forEach(ch=>ch.onclick=()=>{
+    const k=ch.dataset.k, i=state.extras.indexOf(k);
+    if(i>=0) state.extras.splice(i,1); else state.extras.push(k);
+    localStorage.setItem(EXTRA_KEY,JSON.stringify(state.extras));
+    renderExtras(); render();
+  });
+}
+
+function render(){
+  document.getElementById('updated').textContent=(DATA.meta.generated_at||'').replace('T',' ').slice(0,16)+' UTC';
+  document.getElementById('total').textContent=ALL.length;
+  const rows=sorted(filtered());
+  document.getElementById('shown').textContent=rows.length;
+  document.getElementById('shownTotal').textContent=ALL.length;
+  const ytms=rows.map(b=>b.ytm).filter(v=>v!=null).sort((a,b)=>a-b);
+  document.getElementById('medYtm').textContent=ytms.length?ytms[Math.floor(ytms.length/2)].toFixed(2)+'%':'—';
+  document.getElementById('cntFix').textContent=rows.filter(b=>b.coupon_type&&b.coupon_type.startsWith('fix')).length;
+  document.getElementById('cntFloat').textContent=rows.filter(b=>b.coupon_type==='float').length;
+
+  renderHead();
+  const cols=COLS.filter(c=>!c.extra||state.extras.includes(c.key));
+  const tb=document.getElementById('tb');
+  const frag=document.createDocumentFragment();
+  const trs=[];
+  for(const b of rows){
+    const tds=cols.map(c=>`<td class="${c.num?'num':''}">${c.cell(b)}</td>`).join('');
+    trs.push(`<tr>${tds}</tr>`);
+  }
+  tb.innerHTML=trs.join('');
+  document.getElementById('loader').style.display='none';
+}
+
+let DATA=null;
+function bind(){
+  const num=v=>{v=parseFloat(String(v).replace(',','.'));return isNaN(v)?null:v;};
+  const bindInput=(id,f)=>{document.getElementById(id).addEventListener('input',e=>{state[f]=num(e.target.value);render();});};
+  document.getElementById('q').addEventListener('input',e=>{state.q=e.target.value;render();});
+  document.getElementById('minR').addEventListener('change',e=>{state.minR=parseFloat(e.target.value);render();});
+  document.getElementById('ct').addEventListener('change',e=>{state.ct=e.target.value;render();});
+  bindInput('ymin','ymin'); bindInput('ymax','ymax'); bindInput('mmax','mmax');
+  const bindChk=(id,f)=>{document.getElementById(id).addEventListener('change',e=>{state[f]=e.target.checked;render();});};
+  bindChk('unrated','unrated'); bindChk('traded','traded'); bindChk('noqual','noqual'); bindChk('noamort','noamort');
+  document.getElementById('reset').onclick=()=>{
+    Object.assign(state,{q:'',minR:75,ct:'all',ymin:null,ymax:null,mmax:null,unrated:false,traded:false,noqual:false,noamort:false,sort:{key:'ytm',dir:-1}});
+    document.getElementById('q').value=''; document.getElementById('minR').value='75';
+    document.getElementById('ct').value='all'; document.getElementById('ymin').value='';
+    document.getElementById('ymax').value=''; document.getElementById('mmax').value='';
+    ['unrated','traded','noqual','noamort'].forEach(id=>document.getElementById(id).checked=false);
+    localStorage.setItem(SORT_KEY,JSON.stringify(state.sort));
+    render();
+  };
+}
+
+fetch('data/bonds.json')
+  .then(r=>{if(!r.ok) throw new Error('HTTP '+r.status); return r.json();})
+  .then(d=>{
+    DATA=d; ALL=d.bonds||[];
+    bind(); renderExtras(); render();
+  })
+  .catch(e=>{
+    document.getElementById('loader').style.display='none';
+    const el=document.getElementById('err');
+    el.style.display='block';
+    el.textContent='Не удалось загрузить data/bonds.json: '+e.message+
+      '. Откройте страницу через веб-сервер (GitHub Pages или локально: python -m http.server).';
+  });
+</script>
+</body>
+</html>

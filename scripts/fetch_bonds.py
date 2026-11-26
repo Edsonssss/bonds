@@ -1,0 +1,559 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+Сбор данных по облигациям Московской биржи (режим TQCB, рублёвые корпоративные).
+
+Источники:
+  1. ISS MOEX (iss.moex.com) — цены, номинал, погашение, купоны, доходности, дюрация, объёмы.
+  2. moex.com страница облигации /ru/bonds/<secid> — кредитные рейтинги выпуска и эмитента
+     (встроенный JSON: issueCreditRatingData / creditRatingData) и флаг «для квалифицированных
+     инвесторов» (isQualifiedInvestors). Рейтинги меняются редко — кэшируются в data/ratings_cache.json,
+     ежедневно обновляется ротация (старые записи первыми) и новые бумаги.
+
+Выход:
+  data/bonds.json            — свежий слепок для страницы
+  data/history/bonds-YYYY-MM-DD.json — ежедневные слепки (хранятся HISTORY_DAYS дней)
+  data/ratings_cache.json    — кэш рейтингов (коммитится в репозиторий)
+
+Только стандартная библиотека Python — без зависимостей.
+"""
+import argparse
+import datetime as dt
+import gzip
+import json
+import os
+import ssl
+import sys
+import time
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor, as_completed
+
+# ----------------------------------------------------------------------------- константы
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DATA_DIR = os.path.join(REPO, "data")
+HIST_DIR = os.path.join(DATA_DIR, "history")
+
+UA = ("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) "
+      "Chrome/124.0 Safari/537.36 moex-bond-screener/1.0 (+github-pages)")
+ISS_BOARD_URL = ("https://iss.moex.com/iss/engines/stock/markets/bonds/boards/TQCB/"
+                 "securities.json?iss.meta=off&iss.only=securities,marketdata")
+BOND_PAGE_URL = "https://www.moex.com/ru/bonds/{secid}"
+ISS_COUPONS_URL = ("https://iss.moex.com/iss/securities/{secid}/coupons.json"
+                   "?iss.meta=off&iss.only=coupons")
+
+HISTORY_DAYS = 180          # сколько дневных слепков хранить
+ROTATION_DEFAULT = 80       # сколько cached-рейтингов обновлять за запуск
+PAGE_THREADS = 8
+PAGE_RETRIES = 2
+
+# Национальная рейтинговая шкала (moex.com): ruAAA..ruD; АКРА пишет "AAA(RU)", Эксперт РА "ruAAA".
+LEVEL_ORDINAL = {
+    "AAA": 100, "AA+": 95, "AA": 90, "AA-": 85,
+    "A+": 80, "A": 75, "A-": 70,
+    "BBB+": 65, "BBB": 60, "BBB-": 55,
+    "BB+": 50, "BB": 45, "BB-": 40,
+    "B+": 35, "B": 30, "B-": 25,
+    "C+": 20, "C": 15, "C-": 10, "D": 5,
+}
+MIN_ORDINAL = LEVEL_ORDINAL["A"]     # порог «A и выше» по умолчанию (ruA- уже не проходит)
+
+_CYR = str.maketrans("АВЕКМНОРСТУХ", "ABEKMHOPCTYX")
+
+
+# ----------------------------------------------------------------------------- http
+def _ctx(insecure: bool):
+    if insecure:
+        return ssl._create_unverified_context()
+    return None
+
+
+def http_get(url: str, timeout: int = 40, insecure: bool = False, retries: int = 2) -> bytes:
+    last_err = None
+    for attempt in range(retries + 1):
+        try:
+            req = urllib.request.Request(url, headers={
+                "User-Agent": UA,
+                "Accept": "*/*",
+                "Accept-Encoding": "gzip",
+                "Accept-Language": "ru-RU,ru;q=0.9",
+            })
+            with urllib.request.urlopen(req, timeout=timeout, context=_ctx(insecure)) as r:
+                raw = r.read()
+                if r.headers.get("Content-Encoding") == "gzip":
+                    raw = gzip.decompress(raw)
+                return raw
+        except Exception as e:  # noqa: BLE001 - сетевые ошибки любого рода ретраим
+            last_err = e
+            time.sleep(0.8 * (attempt + 1))
+    raise RuntimeError(f"GET {url} failed: {last_err}")
+
+
+def iss_json(url: str, insecure: bool) -> dict:
+    return json.loads(http_get(url, insecure=insecure).decode("utf-8-sig"))
+
+
+# ----------------------------------------------------------------------------- iss board
+def fetch_board(insecure: bool):
+    d = iss_json(ISS_BOARD_URL, insecure)
+    sec_cols = d["securities"]["columns"]
+    md_cols = d["marketdata"]["columns"]
+    secs = [dict(zip(sec_cols, r)) for r in d["securities"]["data"]]
+    mds = {dict(zip(md_cols, r))["SECID"]: dict(zip(md_cols, r)) for r in d["marketdata"]["data"]}
+    return secs, mds
+
+
+def first_positive(*vals):
+    for v in vals:
+        try:
+            v = float(v)
+        except (TypeError, ValueError):
+            continue
+        if v and v > 0:
+            return v
+    return None
+
+
+# ----------------------------------------------------------------------------- moex.com page
+def _extract_json_array(html: str, key: str):
+    """Достаёт значение ключа-массива из встроенного в HTML JSON (скобочный баланс)."""
+    i = html.find('"%s":' % key)
+    if i < 0:
+        return None
+    j = html.find("[", i)
+    if j < 0:
+        return None
+    depth, in_str, esc = 0, False, False
+    for k in range(j, min(len(html), j + 400000)):
+        c = html[k]
+        if in_str:
+            if esc:
+                esc = False
+            elif c == "\\":
+                esc = True
+            elif c == '"':
+                in_str = False
+        else:
+            if c == '"':
+                in_str = True
+            elif c == "[":
+                depth += 1
+            elif c == "]":
+                depth -= 1
+                if depth == 0:
+                    try:
+                        return json.loads(html[j:k + 1])
+                    except json.JSONDecodeError:
+                        return None
+    return None
+
+
+def _extract_json_scalar(html: str, key: str):
+    m = __import__("re").search(r'"%s":\s*(true|false|null|[-0-9.]+)' % key, html)
+    if not m:
+        return None
+    v = m.group(1)
+    if v == "true":
+        return True
+    if v == "false":
+        return False
+    if v == "null":
+        return None
+    try:
+        return float(v) if "." in v else int(v)
+    except ValueError:
+        return v
+
+
+def _pack_rating_records(recs):
+    out = []
+    for r in recs or []:
+        if not isinstance(r, dict):
+            continue
+        out.append({
+            "agency": r.get("agency_name_short_ru"),
+            "level": r.get("rating_level_name_short_ru"),
+            "date": (r.get("rating_date") or r.get("rating_publicate_date") or "")[:10],
+            "book": r.get("rating_book_name_short_ru"),
+        })
+    return out
+
+
+def _schedule_kind(rows):
+    """Тип купона по графику выплат со страницы moex.com: у фиксированных
+    ставка (valueprc) одинакова по всем купонам, у плавающих различается."""
+    vals = []
+    for r in rows or []:
+        if not isinstance(r, dict):
+            continue
+        v = r.get("valueprc", r.get("value_prc"))
+        try:
+            v = float(v) if v is not None else None
+        except (TypeError, ValueError):
+            v = None
+        if v:
+            vals.append(v)
+    if len(vals) >= 2:
+        return "fix" if max(vals) == min(vals) else "float"
+    return "unknown"
+
+
+def parse_bond_page(html: str) -> dict:
+    issue = _pack_rating_records(_extract_json_array(html, "issueCreditRatingData"))
+    issuer = _pack_rating_records(_extract_json_array(html, "creditRatingData"))
+    kind = _schedule_kind(_extract_json_array(html, "paymentSchedule"))
+    return {
+        "issue_ratings": issue,
+        "issuer_ratings": issuer,
+        "qualified_only": bool(_extract_json_scalar(html, "isQualifiedInvestors")),
+        "coupon_kind": kind,
+    }
+
+
+def fetch_rating_for(secid: str, insecure: bool) -> dict:
+    html = http_get(BOND_PAGE_URL.format(secid=secid), insecure=insecure,
+                    retries=PAGE_RETRIES).decode("utf-8", "replace")
+    return parse_bond_page(html)
+
+
+# ----------------------------------------------------------------------------- ratings
+def norm_level(raw):
+    """'AAA(RU)' / 'ruAA-' / 'АА-' -> ('AA-', 90) или (None, None)."""
+    if not raw:
+        return None, None
+    t = str(raw).strip().upper().translate(_CYR)
+    t = t.replace("(RU)", "").replace("|RU", "")
+    t = t.split(".")[0].strip()
+    if t.startswith("RU"):
+        t = t[2:]
+    if t == "A++":        # НРА-подобная запись высшей категории
+        t = "AAA"
+    if t in LEVEL_ORDINAL:
+        return t, LEVEL_ORDINAL[t]
+    return None, None
+
+
+def best_rating(records):
+    """Максимальный (по шкале) валидный рейтинг из набора записей."""
+    best = None
+    for r in records or []:
+        lvl, ordn = norm_level(r.get("level"))
+        if ordn is None:
+            continue
+        cand = {"agency": r.get("agency"), "level": "ru" + lvl,
+                "level_raw": r.get("level"), "date": r.get("date"),
+                "ordinal": ordn, "book": r.get("book")}
+        if best is None or ordn > best["ordinal"] or (
+                ordn == best["ordinal"] and (cand["date"] or "") > (best["date"] or "")):
+            best = cand
+    return best
+
+
+# ----------------------------------------------------------------------------- coupon type
+def coupon_type(sec: dict) -> str:
+    cd = sec.get("COUPON_DETAILS") or ""
+    bt = sec.get("BONDTYPE") or ""
+    if "Фиксированный с известными" in cd:
+        return "fix"
+    if "Фиксированный с неизвестными" in cd:
+        return "fix_unknown"
+    if any(x in cd for x in ("Ключевая ставка", "RUONIA", "ИПЦ")):
+        return "float"
+    if "плавающим купоном" in bt:
+        return "float"
+    if "фиксированным (известным)" in bt:
+        return "fix"
+    if "фиксированным (неизвестным)" in bt:
+        return "fix_unknown"
+    if "Дисконтная" in bt:
+        return "none"
+    if not (sec.get("COUPONVALUE") or 0):
+        return "none"
+    return "unknown"
+
+
+COUPON_TYPE_LABEL = {
+    "fix": "Фиксированный",
+    "fix_unknown": "Фикс. (будущие купоны не объявлены)",
+    "float": "Плавающий",
+    "none": "Без купона",
+    "unknown": "Нет данных",
+}
+
+
+def coupon_kind_from_schedule(secid: str, insecure: bool) -> str:
+    """Для бумаг без признака типа купона смотрим график купонов ISS:
+    все будущие купоны равны и объявлены -> fix; различаются -> float."""
+    try:
+        d = iss_json(ISS_COUPONS_URL.format(secid=secid), insecure)
+    except Exception:  # noqa: BLE001
+        return "unknown"
+    cols = d["coupons"]["columns"]
+    rows = [dict(zip(cols, r)) for r in d["coupons"]["data"]]
+    vals = []
+    for r in rows:
+        v = r.get("value_rub") or r.get("value") or 0
+        try:
+            v = float(v)
+        except (TypeError, ValueError):
+            v = 0.0
+        vals.append(v)
+    vals = [v for v in vals if v]
+    if len(vals) >= 2:
+        if max(vals) == min(vals):
+            return "fix"
+        return "float"
+    if len(vals) == 1:
+        return "fix"   # остался один купон до конца обращения — он известен
+    return "unknown"
+
+
+# ----------------------------------------------------------------------------- main
+def build_record(sec, md, cached):
+    isin = sec.get("ISIN") or sec.get("SECID")
+    price = first_positive(md.get("LAST"), md.get("WAPRICE"), md.get("MARKETPRICE"),
+                           sec.get("PREVPRICE"))
+    ytm = first_positive(md.get("YIELD"), md.get("YIELDATWAPRICE"),
+                         sec.get("YIELDATPREVWAPRICE"), md.get("CLOSEYIELD"))
+    mat = sec.get("MATDATE")
+    today = dt.date.today()
+    mat_years = None
+    if mat:
+        try:
+            mat_years = round((dt.date.fromisoformat(mat) - today).days / 365.25, 2)
+        except ValueError:
+            mat = None
+    offer = sec.get("OFFERDATE") or sec.get("PUTOPTIONDATE") or sec.get("CALLOPTIONDATE")
+    subtype = sec.get("BONDTYPE") or ""
+    duration_days = md.get("DURATION") or 0
+    issuesize = sec.get("ISSUESIZE") or 0
+    face = sec.get("FACEVALUE") or 0
+    period = sec.get("COUPONPERIOD") or 0
+
+    ctype = coupon_type(sec)
+    if ctype == "unknown" and cached:
+        ctype = cached.get("coupon_kind") or "unknown"
+
+    issue_best = best_rating(cached.get("issue_ratings")) if cached else None
+    issuer_best = best_rating(cached.get("issuer_ratings")) if cached else None
+
+    return {
+        "secid": sec.get("SECID"),
+        "isin": isin,
+        "shortname": sec.get("SHORTNAME"),
+        "secname": sec.get("SECNAME"),
+        "listlevel": sec.get("LISTLEVEL"),
+        "facevalue": face,
+        "price": round(price, 3) if price is not None else None,
+        "price_prev": round(float(sec["PREVPRICE"]), 3) if sec.get("PREVPRICE") else None,
+        "price_change_pct": md.get("LASTCHANGEPRCNT"),
+        "accint": round(float(sec["ACCRUEDINT"]), 2) if sec.get("ACCRUEDINT") else 0,
+        "coupon_value": sec.get("COUPONVALUE"),
+        "coupon_percent": sec.get("COUPONPERCENT"),
+        "coupon_period_days": period if period else None,
+        "coupon_next": sec.get("NEXTCOUPON"),
+        "coupon_type": ctype,
+        "coupon_details": cd if (cd := sec.get("COUPON_DETAILS")) else None,
+        "maturity": mat,
+        "years_to_maturity": mat_years,
+        "offer_date": offer,
+        "offer_kind": ("put" if "put" in (sec.get("BONDSUBTYPE") or "").lower() else
+                       "call" if "call" in (sec.get("BONDSUBTYPE") or "").lower() else None),
+        "ytm": round(ytm, 2) if ytm is not None else None,
+        "yield_to_offer": md.get("YIELDTOOFFER"),
+        "duration_years": round(duration_days / 365.25, 2) if duration_days else None,
+        "valtoday_mln": round((md.get("VALTODAY_RUR") or 0) / 1e6, 1),
+        "numtrades": md.get("NUMTRADES") or 0,
+        "bid": md.get("BID"),
+        "offer_price": md.get("OFFER"),
+        "issuesize": issuesize,
+        "issue_value_bln": round(issuesize * face / 1e9, 2) if issuesize and face else None,
+        "amortizing": "Амортизируемая" in subtype,
+        "bondtype": subtype or None,
+        "qualified_only": bool(cached.get("qualified_only")) if cached else None,
+        "rating_issue": issue_best,
+        "rating_issuer": issuer_best,
+    }
+
+
+def passes_min_rating(rec, min_ordinal):
+    r = rec.get("rating_issue")
+    return bool(r and r.get("ordinal") is not None and r["ordinal"] >= min_ordinal)
+
+
+def load_cache(path):
+    if os.path.exists(path):
+        try:
+            with open(path, encoding="utf-8") as f:
+                return json.load(f)
+        except (json.JSONDecodeError, OSError):
+            pass
+    return {}
+
+
+def save_json(path, obj, compact=False):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        if compact:
+            json.dump(obj, f, ensure_ascii=False, separators=(",", ":"))
+        else:
+            json.dump(obj, f, ensure_ascii=False, indent=1)
+
+
+def main():
+    ap = argparse.ArgumentParser(description="MOEX TQCB bonds -> data/bonds.json")
+    ap.add_argument("--rotation", type=int, default=ROTATION_DEFAULT,
+                    help="сколько кэшированных рейтингов обновлять за запуск")
+    ap.add_argument("--threads", type=int, default=PAGE_THREADS)
+    ap.add_argument("--limit", type=int, default=0, help="ограничить число бумаг (для теста)")
+    ap.add_argument("--insecure", action="store_true", help="не проверять SSL-сертификаты")
+    ap.add_argument("--min-ordinal", type=int, default=MIN_ORDINAL,
+                    help="минимальный порог рейтинга в итоговом bonds.json")
+    ap.add_argument("--include-unrated", action="store_true",
+                    help="включать в bonds.json бумаги без данных о рейтинге (со rating=null)")
+    ap.add_argument("--coupon-cap", type=int, default=80,
+                    help="сколько бумаг за запуск уточнять по купонному графику ISS")
+    ap.add_argument("--skip-history", action="store_true")
+    args = ap.parse_args()
+
+    print("1/5 ISS: загрузка режима TQCB ...", flush=True)
+    secs, mds = fetch_board(args.insecure)
+    secs = [s for s in secs if s.get("FACEUNIT") == "SUR"]  # только рублёвый номинал
+    if args.limit:
+        secs = secs[:args.limit]
+    secids = [s["SECID"] for s in secs]
+    print(f"    бумаг с рублёвым номиналом: {len(secs)}", flush=True)
+
+    cache_path = os.path.join(DATA_DIR, "ratings_cache.json")
+    cache = load_cache(cache_path)
+    now_iso = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+    missing = [s for s in secids if s not in cache]
+    by_ts = sorted((s for s in secids if s in cache),
+                   key=lambda s: cache[s].get("ts") or "")
+    rotation = by_ts[:max(0, args.rotation)]
+    targets = list(dict.fromkeys(missing + rotation))
+    print(f"2/5 Рейтинги: новых бумаг {len(missing)}, ротация {len(rotation)}, "
+          f"запросов к moex.com: {len(targets)}", flush=True)
+
+    ok, fail = 0, 0
+
+    def work(secid):
+        time.sleep(0.05)
+        return secid, fetch_rating_for(secid, args.insecure)
+
+    def work_iss(secid, insecure):
+        time.sleep(0.05)
+        return coupon_kind_from_schedule(secid, insecure)
+
+    with ThreadPoolExecutor(max_workers=args.threads) as pool:
+        futs = {pool.submit(work, s): s for s in targets}
+        for i, fut in enumerate(as_completed(futs), 1):
+            try:
+                secid, parsed = fut.result()
+                if parsed.get("coupon_kind") == "unknown":
+                    parsed.pop("coupon_kind", None)   # пусть попытается ISS-график купонов
+                cache[secid] = {"ts": now_iso, **parsed}
+                ok += 1
+            except Exception as e:  # noqa: BLE001
+                fail += 1
+                if fail <= 5:
+                    print(f"    !! {futs[fut]}: {e}", flush=True)
+            if i % 100 == 0:
+                print(f"    {i}/{len(targets)} (ok={ok}, fail={fail})", flush=True)
+    print(f"    страницы: ok={ok}, fail={fail}", flush=True)
+
+    # --- тип купона по графику ISS для бумаг, у которых признаков типа нет
+    coupon_week = dt.timedelta(days=14)
+    refresh_c = []
+    for s in secs:
+        if coupon_type(s) != "unknown":
+            continue
+        c = cache.get(s["SECID"]) or {}
+        if c.get("coupon_kind") in ("fix", "float", "fix_unknown"):
+            continue
+        kind_ts = (c.get("coupon_kind_ts") or "")
+        if not kind_ts or kind_ts < (dt.datetime.now(dt.timezone.utc) - coupon_week).strftime("%Y-%m-%dT%H:%M:%SZ"):
+            refresh_c.append(s["SECID"])
+    refresh_c = refresh_c[:max(0, args.coupon_cap)]
+    if refresh_c:
+        print(f"2b/5 Купонный график (ISS): {len(refresh_c)} бумаг без признака типа ...", flush=True)
+        with ThreadPoolExecutor(max_workers=args.threads) as pool:
+            futs = {pool.submit(work_iss, s, args.insecure): s for s in refresh_c}
+            for fut in as_completed(futs):
+                try:
+                    kind = fut.result()
+                    if kind != "unknown":
+                        cache.setdefault(futs[fut], {})
+                        cache[futs[fut]]["coupon_kind"] = kind
+                        cache[futs[fut]]["coupon_kind_ts"] = now_iso
+                except Exception:  # noqa: BLE001
+                    pass
+
+    # чистка кэша от бумаг, исчезнувших из режима, старше 60 дней
+    stale_cutoff = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=60)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    for s in [s for s in cache if s not in set(secids) and (cache[s].get("ts") or "") < stale_cutoff]:
+        del cache[s]
+    save_json(cache_path, cache)
+    print(f"3/5 Кэш рейтингов сохранён ({len(cache)} записей)", flush=True)
+
+    print("4/5 Формирование records ...", flush=True)
+    records = []
+    for s in secs:
+        rec = build_record(s, mds.get(s["SECID"], {}), cache.get(s["SECID"]))
+        if passes_min_rating(rec, args.min_ordinal):
+            records.append(rec)
+        elif args.include_unrated and rec["rating_issue"] is None:
+            rec = dict(rec, rating_issue=None)
+            records.append(rec)
+    records.sort(key=lambda r: (-(r["ytm"] or 0)))
+
+    bonds_doc = {
+        "meta": {
+            "generated_at": now_iso,
+            "board": "TQCB",
+            "market": "Мосбиржа, режим Т+: облигации — безадресные (корпоративные, рублёвые)",
+            "min_rating": "ruA и выше (национальная шкала; порог ordinal >= %d)" % args.min_ordinal,
+            "count": len(records),
+            "sources": {
+                "iss": ISS_BOARD_URL,
+                "ratings": "https://www.moex.com/ru/bonds/<SECID> (встроенный JSON issueCreditRatingData)",
+            },
+            "legend": {
+                "coupon_type": COUPON_TYPE_LABEL,
+                "ytm": "Доходность к погашению (эффективная), % годовых",
+                "price": "Цена, %% от номинала",
+                "accint": "НКД, руб.",
+                "valtoday_mln": "Объём торгов за день, млн руб.",
+                "issue_value_bln": "Объём выпуска, млрд руб.",
+                "duration_years": "Дюрация Маколея, лет",
+            },
+        },
+        "bonds": records,
+    }
+    bonds_path = os.path.join(DATA_DIR, "bonds.json")
+    save_json(bonds_path, bonds_doc, compact=True)
+    size_kb = os.path.getsize(bonds_path) // 1024
+    print(f"    bonds.json: {len(records)} бумаг, {size_kb} КБ", flush=True)
+
+    if not args.skip_history:
+        today = dt.date.today().isoformat()
+        save_json(os.path.join(HIST_DIR, f"bonds-{today}.json"), bonds_doc, compact=True)
+        try:
+            old = sorted(os.listdir(HIST_DIR))
+            for fn in old[:-HISTORY_DAYS]:
+                if fn.startswith("bonds-") and fn < f"bonds-{(dt.date.today() - dt.timedelta(days=HISTORY_DAYS)).isoformat()}":
+                    os.remove(os.path.join(HIST_DIR, fn))
+        except OSError:
+            pass
+        print(f"    history: {today}.json, всего файлов: {len(os.listdir(HIST_DIR))}", flush=True)
+
+    n_float = sum(1 for r in records if r["coupon_type"] == "float")
+    n_fix = sum(1 for r in records if r["coupon_type"].startswith("fix"))
+    n_qual = sum(1 for r in records if r["qualified_only"])
+    n_offer = sum(1 for r in records if r["offer_date"])
+    print(f"5/5 Готово. фикс/флоат: {n_fix}/{n_float}, с офертой: {n_offer}, "
+          f"только для квалов: {n_qual}", flush=True)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Облигации Мосбиржи TQCB — скринер (рейтинг A и выше)</title>
-<meta name="description" content="Скринер рублёвых корпоративных облигаций Московской биржи (TQCB) с кредитным рейтингом A и выше: цена, купон, доходность к погашению, погашение. Данные обновляются ежедневно.">
+<title>Облигации Мосбиржи — скринер (корпоративные A+ и ОФЗ)</title>
+<meta name="description" content="Скринер облигаций Московской биржи: рублёвые корпоративные (TQCB) с рейтингом A и выше и ОФЗ (TQOB), без флоатеров; пресет «лучшие» по устойчивой ликвидности; вкладка с подробными советами по выбору облигаций. Данные обновляются ежедневно.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b0f14'/%3E%3Crect x='7' y='9' width='5' height='14' rx='1.5' fill='%234ea3ff'/%3E%3Crect x='13.5' y='13' width='5' height='10' rx='1.5' fill='%23e3b341'/%3E%3Crect x='20' y='6' width='5' height='17' rx='1.5' fill='%233fd07a'/%3E%3C/svg%3E">
 <style>
   :root{
@@ -72,6 +72,7 @@
   .r-a{background:#2e2508;color:#e3b341;border:1px solid #6b5518}
   .r-bbb{background:#2d1b07;color:#e0823f;border:1px solid #6b3c17}
   .r-low{background:#2b1010;color:#ff7b7b;border:1px solid #6b2222}
+  .r-ofz{background:#2b2410;color:#ffd76b;border:1px solid #7a6220}
   .tag{display:inline-block;border-radius:6px;padding:2px 7px;font-size:.74rem;color:var(--tx2);background:var(--bg);border:1px solid var(--line2)}
   .tag.fix{color:#79c0ff;border-color:#1f4b77}
   .tag.float{color:#d2a8ff;border-color:#4a3670}
@@ -86,6 +87,22 @@
   .px-dn{color:#ff7b7b;font-size:.74rem}
   .px-up{color:#3fd07a;font-size:.74rem}
   .spinner{margin:40px auto;text-align:center;color:var(--tx2)}
+  .tabs{display:flex;gap:8px;margin:0 0 12px;flex-wrap:wrap}
+  .tab{background:var(--card);border:1px solid var(--line2);color:var(--tx2);padding:8px 16px;
+    border-radius:999px;cursor:pointer;font:inherit;font-size:.92rem;font-weight:600}
+  .tab.active{background:#1d3050;border-color:var(--acc);color:#cfe6ff}
+  .guide{max-width:980px}
+  .guide h2{font-size:clamp(1.15rem,2.6vw,1.6rem);margin:6px 0 10px}
+  .guide h3{font-size:1.05rem;margin:24px 0 8px;color:var(--tx);border-left:3px solid var(--gold);padding-left:10px}
+  .guide p,.guide li{color:var(--tx2);line-height:1.62;font-size:.93rem}
+  .guide ul,.guide ol{margin:6px 0 12px;padding-left:24px}
+  .guide li{margin:5px 0}
+  .guide a{color:var(--acc)}
+  .guide .src{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px 12px 36px}
+  .guide b{color:var(--tx)}
+  .guide .flag{color:#ff9d9d}
+  .guide .num{color:var(--gold);font-weight:600}
+  .guide .note{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:16px 0 4px}
   @media (max-width:640px){
     .wrap{padding:10px}
     table{font-size:.82rem;min-width:880px}
@@ -97,11 +114,17 @@
 <div class="wrap">
   <header class="hero">
     <div>
-      <h1>Облигации Мосбиржи · <span class="accent">рейтинг A и выше</span></h1>
-      <div class="sub">Рублёвые корпоративные облигации режима T+ (TQCB) · фильтр по кредитному рейтингу выпуска · ежедневное обновление</div>
+      <h1>Облигации Мосбиржи · <span class="accent">корпоративные A+ и ОФЗ</span></h1>
+      <div class="sub">TQCB (корпоративные) + TQOB (ОФЗ) · флоатеры исключены · пресет «лучшие» · ежедневное обновление</div>
     </div>
     <div class="meta-line">Данные на: <b id="updated">—</b> · бумаг в базе: <b id="total">—</b></div>
   </header>
+
+  <nav class="tabs">
+    <button class="tab active" id="tabScreen" type="button">Скринер</button>
+    <button class="tab" id="tabGuide" type="button">Как выбирать лучшие облигации — советы</button>
+  </nav>
+  <div id="viewScreen">
 
   <div class="toolbar">
     <div class="tb-field" style="grid-column:span 2">
@@ -122,11 +145,18 @@
       </select>
     </div>
     <div class="tb-field">
+      <label for="kind">Тип бумаги</label>
+      <select id="kind">
+        <option value="all">Все</option>
+        <option value="ofz">ОФЗ</option>
+        <option value="corp">Корпоративные</option>
+      </select>
+    </div>
+    <div class="tb-field">
       <label for="ct">Купон</label>
       <select id="ct">
         <option value="all">Все</option>
         <option value="fix">Фиксированный</option>
-        <option value="float">Плавающий</option>
       </select>
     </div>
     <div class="tb-field">
@@ -154,7 +184,7 @@
     <span>Показано: <b id="shown">0</b> из <b id="shownTotal">0</b></span>
     <span>«лучших» в базе: <b id="cntTop">—</b></span>
     <span>медианная YTM: <b id="medYtm">—</b></span>
-    <span>фикс. купон: <b id="cntFix">—</b> · плав.: <b id="cntFloat">—</b></span>
+    <span>ОФЗ: <b id="cntOfz">—</b> · корп.: <b id="cntCorp">—</b> · фикс. купон: <b id="cntFix">—</b></span>
     <span style="cursor:pointer" id="reset">⟲ сбросить фильтры</span>
   </div>
   <div class="extra-toggles" id="extraCols"></div>
@@ -173,16 +203,18 @@
     <div>
       <p><b>Рейтинг выпуска</b> — максимальный кредитный рейтинг выпуска облигаций по национальной шкале
       (АКРА «AAA(RU)» ≈ ruAAA, Эксперт РА «ruAAA» и т. п.; агентство показывается при наведении).
-      По умолчанию отобраны бумаги <b>ruA и выше</b>; порог меняется селектором. Бумаги без рейтинга
-      по умолчанию скрыты.</p>
+      По умолчанию отобраны корпоративные бумаги <b>ruA и выше</b>; порог меняется селектором.
+      <b>ОФЗ</b> — государственные облигации Минфина: кредитный рейтинг выпуска не назначается
+      (суверенный риск), поэтому вместо рейтинга — золотой бейдж «ОФЗ». Облигации с плавающим купоном
+      (включая ОФЗ-ПК и ОФЗ-ИН) исключены из выборки целиком: их будущие выплаты неизвестны.</p>
       <p><b>Цена</b> — в процентах от номинала (последняя сделка, при отсутствии сделок — средневзвешенная/предыдущая).
       <b>Купон</b> — ставка годовых и размер выплаты в рублях на один купон (период — при наведении).
-      Тип: <b>фиксированный</b> (все будущие купоны известны), <b>фикс. с необъявленными купонами</b>,
-      <b>плавающий</b> (ключевая ставка, RUONIA, ИПЦ), <b>без купона</b>.
+      Тип: <b>фиксированный</b> (все будущие купоны известны), <b>фикс. с необъявленными купонами</b>, <b>без купона</b>.
       <b>YTM</b> — эффективная доходность к погашению по данным биржи, % годовых (для бумаг с офертой см. колонку «Оферта»).
       <b>Дюрация</b> — чувствительность к ставкам, лет. <b>НКД</b> — накопленный купонный доход, руб.
       <b>Объём</b> — оборот торгов за день (ликвидность). <b>КИ</b> — бумага доступна только квалифицированным инвесторам.
-      <b>Аморт.</b> — номинал гасится частями в течение срока обращения.</p>
+      <b>Аморт.</b> — номинал гасится частями в течение срока обращения. Колонки «Сделок/день (15д)»,
+      «Оборот/день (15д)» и «Спред, %» показывают устойчивую ликвидность за последние ~15 торговых дней.</p>
       <p>Данные: MOEX ISS (цены, купоны, доходности) и moex.com (рейтинги, флаг КИ). Исторические слепки
       лежат в <code>data/history/</code>. Обновление — ежедневно через GitHub Actions после закрытия основных торгов.
       Страница носит информационный характер и <b>не является инвестиционной рекомендацией</b>.</p>
@@ -201,9 +233,166 @@
       Стратегии «фикс-купон + предсказуемый срок» рекомендует и
       <a href="https://gazprombank.investments/blog/bonds/top-4-strategii-dlya-investitsiy-v-obligatsii" target="_blank" rel="noopener">Газпромбанк Инвестиции</a>.
       Пороги настраиваются в пайплайне (CLI-флаги --top-*); точные значения и медиана на дату слепка — в
-      <code>meta.top_criteria</code> файла данных. Галочку можно снять, чтобы видеть все 945 бумаг с рейтингом A+.</p>
+      <code>meta.top_criteria</code> файла данных. Галочку можно снять, чтобы видеть все бумаги выборки
+      (на 26.11.2026 — ~990 бумаг: корпоративные с рейтингом A+ и ОФЗ). Подробные методики отбора —
+      на вкладке <b>«Как выбирать лучшие облигации — советы»</b>.</p>
     </div>
   </details>
+  </div><!-- /viewScreen -->
+
+  <div id="viewGuide" class="guide" style="display:none">
+    <h2>Как найти лучшие облигации: подробные советы из открытых методик</h2>
+    <p>Ниже — подробно расписанные приёмы, которыми пользуются практики: частный инвестор и автор скриптов
+    Михаил Шардин (Хабр), авторы чек-листов на Smart-Lab, аналитики Газпромбанк Инвестиций и Альфа-Капитала,
+    а также академические работы о ликвидности (НИФИ, ВШЭ). Все советы реализованы в этом скринере так,
+    чтобы ими можно было пользоваться прямо в таблице: колонки «Сделок/день (15д)», «Оборот/день (15д)»,
+    «Спред, %», бейджи рейтингов и пресет «лучшие».</p>
+    <ul class="src">
+      <li><a href="https://habr.com/ru/articles/893006/" target="_blank" rel="noopener">М. Шардин — «Поиск ликвидных облигаций с использованием Python» (Хабр)</a>
+      — авторский скринер: ликвидность через окно 15 торговых дней, диапазоны доходности и дюрации, отказ от флоатеров.</li>
+      <li><a href="https://smart-lab.ru/blog/1303306.php" target="_blank" rel="noopener">Smart-Lab — «Как выбрать облигации: мой чек-лист риска перед покупкой»</a>
+      — пошаговый алгоритм из 12 шагов «сначала риск, потом доходность» и 10 красных флагов.</li>
+      <li><a href="https://gazprombank.investments/blog/bonds/top-4-strategii-dlya-investitsiy-v-obligatsii" target="_blank" rel="noopener">Газпромбанк Инвестиции — «Топ-4 стратегии для инвестиций в облигации»</a>
+      — лестница сроков, фиксированный купон, отказ от оферт и амортизации ради предсказуемого срока.</li>
+      <li><a href="https://www.alfacapital.ru/analytics/subordy-chto-ehto" target="_blank" rel="noopener">Альфа-Капитал — «Субординированные облигации: что это»</a>
+      — почему суборды не для консервативного портфеля.</li>
+      <li>Работы о ликвидности облигаций (НИФИ — «Фактор ликвидности в ценообразовании рублевых облигаций»;
+      Теплова, Соколова — ВШЭ, глава «Ликвидность облигаций»): лучшие прокси ликвидности — число сделок
+      и ширина bid-ask спреда.</li>
+    </ul>
+
+    <h3>1. Сначала цель — потом бумаги</h3>
+    <p>Первый пункт чек-листа Smart-Lab — не «какая облигация доходнее», а «зачем вы её покупаете».
+    От цели зависит всё: для парковки денег на короткий срок нужны надёжные ликвидные бумаги с близким
+    погашением или офертой put; для купонного потока — длинные бумаги с известным графиком выплат;
+    для ставки на снижение ключевой ставки — длинные фиксированные купоны, которые вырастут в цене
+    при снижении ставок. Автор чек-листа даёт единственный числовой пример именно здесь: если деньги
+    понадобятся через <span class="num">1 год</span>, брать выпуск на <span class="num">4–5 лет</span>
+    ради небольшой премии — ошибка: продать придётся раньше срока, а цена длинной бумаги при росте
+    ставок может уйти ниже цены покупки. В скринере для этого есть фильтр «Срок ≤, лет».</p>
+
+    <h3>2. Ликвидность: устойчивость важнее разового объёма</h3>
+    <p>Самая частая ошибка новичка — смотреть на «объём торгов за сегодня». Один крупный игрок мог
+    перекинуть большой пакет, а завтра бумага «замрёт», и вы не сможете выйти без дисконта.
+    М. Шардин предлагает проверять окно в <span class="num">15 торговых дней</span> по двум критериям:
+    <b>(а)</b> минимальное число сделок <b>за каждый</b> день окна — бумага должна торговаться регулярно,
+    а не одним всплеском; <b>(б)</b> суммарный оборот за окно — устойчивый, а не разовый спрос.
+    Академические работы это подтверждают: исследование НИФИ по рублёвым облигациям показало, что
+    лучшим прокси bid-ask спреда служит именно <b>количество сделок</b>, а Теплова и Соколова (ВШЭ)
+    формулируют связку «низкий оборот + широкий спред = низкая ликвидность». В пресете «лучшие» это
+    реализовано порогами <span class="num">≥3 сделки/день</span>, <span class="num">≥5 млн ₽/день</span>
+    и сделками минимум в <span class="num">60%</span> дней окна — все три значения видны в колонках
+    «Сделок/день (15д)», «Оборот/день (15д)» и «Дней со сделками».</p>
+    <p>Чек-лист Smart-Lab добавляет важный принцип: неликвидность «должна быть оплачена доходностью» —
+    если вы сознательно берёте неликвидную бумагу, премия за неё должна быть существенной, а доля
+    такой бумаги в портфеле — ограниченной.</p>
+
+    <h3>3. Сравнивайте с ОФЗ: премия к «безрисковой» ставке</h3>
+    <p>Доходность корпоративной облигации сама по себе мало о чём говорит — её нужно сравнивать с ОФЗ
+    того же срока (гособлигациями, где кредитный риск Минфина считается базовым). Чек-лист Smart-Lab
+    формулирует это как «карту доходность/дюрация»: нанесите на неё и корпоративные бумаги, и ОФЗ.
+    Премия <b>небольшая</b> — задайте себе вопрос: зачем мне брать дополнительный кредитный риск ради
+    пары десятых процента? Премия <b>подозрительно большая</b> — рынок требует доплату не просто так:
+    слабый эмитент, низкая ликвидность, сложные условия выпуска, риск рефинансирования, ухудшение
+    отчётности или близкое погашение большого долга у эмитента. Именно поэтому в пресете стоит потолок
+    <span class="num">YTM ≤ медиана + 5 пп</span>: он отсекает аномальные котировки — красный флаг №1
+    «доходность сильно выше рынка без объяснения». С добавлением ОФЗ в базу этот скринер позволяет
+    делать такое сравнение прямо в таблице: выберите тип «ОФЗ», запомните доходность близкого срока —
+    и сравнивайте.</p>
+
+    <h3>4. Чек-лист из 12 шагов перед покупкой (Smart-Lab)</h3>
+    <ol>
+      <li><b>Цель покупки.</b> Парковка денег, купонный поток, ставка на снижение ставок — от цели
+      зависят допустимые срок, дюрация и тип эмитента (см. раздел 1).</li>
+      <li><b>Срок до погашения/оферты.</b> Горизонт владения должен совпадать с датой погашения или
+      put-оферты. Проверьте амортизацию: она возвращает номинал частями и меняет фактический срок.
+      У эмитента с кластером обязательств в один период выше риск рефинансирования.</li>
+      <li><b>Дюрация.</b> Чувствительность цены к ставкам: чем выше дюрация, тем сильнее цена
+      реагирует на изменение ключевой ставки. Инструмент — «карта доходность/дюрация» на сайте
+      Московской биржи.</li>
+      <li><b>Премия к ОФЗ.</b> Качественная оценка без порогов (см. раздел 3): и слишком малая, и
+      слишком большая премия требуют объяснения.</li>
+      <li><b>Тип эмитента.</b> ОФЗ — работать со сроком/YTM/дюрацией и лестницей; корпоративные —
+      кредитный анализ эмитента; ВДО — те же проверки плюс жёсткие требования к доле в портфеле:
+      «безрисковых» высокодоходных бумаг не бывает.</li>
+      <li><b>Бизнес эмитента.</b> Тест автора: объясните себе бизнес в <span class="num">трёх
+      предложениях</span> — что приносит деньги, кому продаёт, за счёт чего обслуживает долг.
+      Не получается — это сигнал не лезть в бумагу.</li>
+      <li><b>Рейтинг.</b> «Рейтинг — это фильтр, а не страховка»: смотрите не только текущий уровень,
+      но и прогноз, и историю рейтинговых действий — свежее понижение важнее застарелого уровня.</li>
+      <li><b>Отчётность.</b> Динамика выручки и прибыли, уровень и тренд долга, операционный денежный
+      поток, рост процентных расходов, цель займа: деньги на развитие или на перекредитацию старого
+      долга — это принципиально разные риски.</li>
+      <li><b>Условия выпуска.</b> Оферта (put — ваше право продать, call — право эмитента), амортизация,
+      тип купона, цена к номиналу, объём выпуска (малый объём — хуже ликвидность), ковенанты в
+      эмиссионных документах.</li>
+      <li><b>Ликвидность.</b> Регулярные сделки, объём торгов, ширина спреда, непустой стакан и поведение
+      бумаги «в нервные дни» рынка (см. раздел 2).</li>
+      <li><b>Красные флаги.</b> Десять пунктов — если видите хоть один, разберитесь до покупки
+      (см. следующий раздел).</li>
+      <li><b>Место в портфеле.</b> Доля эмитента и отрасли, концентрация сроков погашения, суммарный
+      купонный поток: одна доходная бумага не должна определять судьбу всего портфеля.</li>
+    </ol>
+
+    <h3>5. Красные флаги — когда лучше отказаться или копнуть глубже</h3>
+    <p>Авторы чек-листа на Smart-Lab перечисляют десять сигналов, каждый из которых сам по себе —
+    повод разобраться, а два-три вместе — повод отказаться от покупки:</p>
+    <ul>
+      <li class="flag">доходность сильно выше рынка без понятного объяснения;</li>
+      <li class="flag">ухудшение кредитного рейтинга или негативный прогноз;</li>
+      <li class="flag">долг эмитента растёт быстрее выручки;</li>
+      <li class="flag">слабый операционный денежный поток;</li>
+      <li class="flag">новые выпуски ради обслуживания старых обязательств;</li>
+      <li class="flag">близкие оферты или погашения без понятного источника денег;</li>
+      <li class="flag">низкая ликвидность бумаги;</li>
+      <li class="flag">сложная, запутанная структура группы компаний;</li>
+      <li class="flag">слабое раскрытие информации эмитентом;</li>
+      <li class="flag">судебные, налоговые и корпоративные сигналы (конфликты, аресты, санкции).</li>
+    </ul>
+    <p>Общий принцип автора — «сначала риск, потом доходность»: погоня за максимальным купоном —
+    самый дорогой способ потерять деньги; «чужая проблема под красивым купоном» остаётся чужой проблемой.</p>
+
+    <h3>6. Стратегии Газпромбанк Инвестиций: лестница и предсказуемые выплаты</h3>
+    <p>Для консервативных целей ГПБ рекомендует стратегию «лестница»: вместо одной длинной бумаги —
+    несколько выпусков с последовательными датами погашения (например, через 1, 2 и 3 года). Под каждый
+    горизонт — своя бумага; при погашении деньги реинвестируются по актуальным ставкам, что сглаживает
+    риск неудачного момента. Требования к бумагам лестницы: <b>фиксированный или постоянный купон</b>
+    (размер выплат одинаков и известен заранее), <b>без оферт и амортизации</b> — тогда срок до
+    погашения предсказуем, и лестница не «разъезжается». В этом скринере такие бумаги фильтруются
+    комбинацией: купон «Фиксированный» + галочка «исключить амортизируемые» + колонка «Оферта».</p>
+
+    <h3>7. Чего избегать: флоатеры, суборды, мелкие выпуски</h3>
+    <p><b>Флоатеры</b> (купон привязан к ключевой ставке, RUONIA или ИПЦ): их будущие выплаты неизвестны —
+    Мосбиржа даже не передаёт по ним данные о будущих платежах, сравнивать их между собой и планировать
+    доход сложно. По совету М. Шардина они исключены из выборки этого скринера целиком — вместе с
+    ОФЗ-ПК и ОФЗ-ИН. <b>Субординированные облигации</b>: при банкротстве эмитента гасятся только после
+    всех остальных кредиторов — риск потерять весь номинал заметно выше, а повышенный купон является
+    платой за это (Альфа-Капитал); часто они доступны только квалифицированным инвесторам. В пресете
+    «лучшие» суборды исключены, на вкладке «Скринер» есть отдельная галочка «исключить субординированные».
+    <b>Мелкие выпуски</b> (объём размещения меньше <span class="num">1 млрд ₽</span>): систематически
+    неликвидны — их можно купить, но продать до погашения будет сложно.</p>
+
+    <h3>8. Размер позиции должен соотноситься с оборотом</h3>
+    <p>Перед покупкой сопоставьте планируемую позицию со среднедневным оборотом бумаги: если вы хотите
+    купить на <span class="num">3 млн ₽</span>, а бумага торгуется на <span class="num">1 млн ₽ в день</span>,
+    ваш выход из позиции займёт несколько дней и, скорее всего, потребует дисконта к текущей цене.
+    Ориентир из практики: доля позиции — малая часть дневного оборота. Колонки «Оборот/день (15д)» и
+    «Сделок/день (15д)» дают эту оценку сразу, без ручных расчётов; для крупного портфеля смотрите
+    ещё «Спред, %» — чем уже спред, тем дешевле вход и выход.</p>
+
+    <h3>9. Как «лучшие» отобраны в этом скринере</h3>
+    <p>Пресет «лучшие» объединяет советы выше в один фильтр, включённый по умолчанию:
+    <b>фиксированный купон</b>; <b>устойчивая ликвидность</b> — в среднем ≥<span class="num">3</span> сделки
+    и ≥<span class="num">5 млн ₽</span> в день за последние ~15 торговых дней, сделки минимум в
+    <span class="num">60%</span> дней; <b>объём выпуска ≥<span class="num">1 млрд ₽</span></b>;
+    <b>спред bid/ask ≤<span class="num">3%</span></b> при наличии котировок; <b>без субординированных</b>;
+    <b>YTM не выше медианы + 5 пп</b>. ОФЗ проходят через те же проверки на равных с корпоративными.
+    Все пороги — настраиваемые (CLI-флаги --top-* в скрипте пайплайна); текущие значения и медиана
+    зафиксированы в <code>meta.top_criteria</code> файла data/bonds.json.</p>
+    <div class="note"><b>Важно.</b> Это образовательная сводка открытых методик, а не инвестиционная
+    рекомендация. Ни один фильтр не заменяет чтения эмиссионных документов: решение о выпуске, график
+    купонов, условия оферты и ковенанты проверяйте в документах эмитента и у вашего брокера.</div>
+  </div>
 
   <footer>
     Источники: <a href="https://www.moex.com" rel="noopener" target="_blank">Московская биржа</a> (ISS API, moex.com) ·
@@ -237,7 +426,10 @@ const COLS = [
     <div class="nm"><div title="${esc(b.secname||'')}">${esc(b.shortname||'')}</div><div class="sub">${esc(b.isin||'')}</div></div>`},
   {key:'rating', label:'Рейтинг', num:true, get:b=>b.rating_issue? b.rating_issue.ordinal : -1, cell:b=>{
       const r=b.rating_issue;
-      return r? `<span class="badge ${RATING_CLASS(r.ordinal)}" title="${esc(r.agency||'')}, ${esc(r.date||'')}">${esc(r.level)}</span>` : '<span class="tag">н/д</span>';
+      if(!r) return '<span class="tag">н/д</span>';
+      const cls=r.ordinal>=105?'r-ofz':RATING_CLASS(r.ordinal);
+      const ttl=r.ordinal>=105?'Государственная облигация (ОФЗ): суверенный риск, рейтинг выпуска не назначается':`${esc(r.agency||'')}, ${esc(r.date||'')}`;
+      return `<span class="badge ${cls}" title="${ttl}">${esc(r.level)}</span>`;
     }},
   {key:'price', label:'Цена, %', num:true, get:b=>b.price??-1, cell:b=>{
       const ch=b.price_change_pct;
@@ -275,7 +467,7 @@ const COLS = [
 
 const EXTRA_KEY='bondscreener.extra', SORT_KEY='bondscreener.sort';
 const state={
-  q:'', minR:75, ct:'all', ymin:null, ymax:null, mmax:null,
+  q:'', minR:75, ct:'all', kind:'all', ymin:null, ymax:null, mmax:null,
   best:true, unrated:false, traded:false, noqual:false, noamort:false, nosub:false,
   extras:JSON.parse(localStorage.getItem(EXTRA_KEY)||'["duration_years","accint","offer_date","valtoday_mln","avg_trades_15d","avg_volume_mln_15d","spread_pct"]'),
   sort:JSON.parse(localStorage.getItem(SORT_KEY)||'{"key":"ytm","dir":-1}')
@@ -292,6 +484,7 @@ function filtered(){
   const q=state.q.trim().toLowerCase();
   return ALL.filter(b=>{
     if(state.best && !b.top) return false;
+    if(state.kind!=='all' && b.kind!==state.kind) return false;
     const r=b.rating_issue, ord=r?r.ordinal:null;
     if(state.minR>0){ if(ord==null) return false; if(ord<state.minR) return false; }
     if(!state.unrated && ord==null) return false;
@@ -355,8 +548,9 @@ function render(){
   document.getElementById('cntTop').textContent=ALL.filter(b=>b.top).length;
   const ytms=rows.map(b=>b.ytm).filter(v=>v!=null).sort((a,b)=>a-b);
   document.getElementById('medYtm').textContent=ytms.length?ytms[Math.floor(ytms.length/2)].toFixed(2)+'%':'—';
+  document.getElementById('cntOfz').textContent=ALL.filter(b=>b.kind==='ofz').length;
+  document.getElementById('cntCorp').textContent=ALL.filter(b=>b.kind==='corp').length;
   document.getElementById('cntFix').textContent=rows.filter(b=>b.coupon_type&&b.coupon_type.startsWith('fix')).length;
-  document.getElementById('cntFloat').textContent=rows.filter(b=>b.coupon_type==='float').length;
 
   renderHead();
   const cols=COLS.filter(c=>!c.extra||state.extras.includes(c.key));
@@ -378,13 +572,23 @@ function bind(){
   document.getElementById('q').addEventListener('input',e=>{state.q=e.target.value;render();});
   document.getElementById('minR').addEventListener('change',e=>{state.minR=parseFloat(e.target.value);render();});
   document.getElementById('ct').addEventListener('change',e=>{state.ct=e.target.value;render();});
+  document.getElementById('kind').addEventListener('change',e=>{state.kind=e.target.value;render();});
   bindInput('ymin','ymin'); bindInput('ymax','ymax'); bindInput('mmax','mmax');
   const bindChk=(id,f)=>{document.getElementById(id).addEventListener('change',e=>{state[f]=e.target.checked;render();});};
   bindChk('best','best'); bindChk('unrated','unrated'); bindChk('traded','traded'); bindChk('noqual','noqual'); bindChk('noamort','noamort'); bindChk('nosub','nosub');
+  const showTab=g=>{
+    document.getElementById('viewGuide').style.display=g?'':'none';
+    document.getElementById('viewScreen').style.display=g?'none':'';
+    document.getElementById('tabGuide').classList.toggle('active',g);
+    document.getElementById('tabScreen').classList.toggle('active',!g);
+    window.scrollTo({top:0});
+  };
+  document.getElementById('tabScreen').onclick=()=>showTab(false);
+  document.getElementById('tabGuide').onclick=()=>showTab(true);
   document.getElementById('reset').onclick=()=>{
-    Object.assign(state,{q:'',minR:75,ct:'all',ymin:null,ymax:null,mmax:null,best:true,unrated:false,traded:false,noqual:false,noamort:false,nosub:false,sort:{key:'ytm',dir:-1}});
+    Object.assign(state,{q:'',minR:75,ct:'all',kind:'all',ymin:null,ymax:null,mmax:null,best:true,unrated:false,traded:false,noqual:false,noamort:false,nosub:false,sort:{key:'ytm',dir:-1}});
     document.getElementById('q').value=''; document.getElementById('minR').value='75';
-    document.getElementById('ct').value='all'; document.getElementById('ymin').value='';
+    document.getElementById('ct').value='all'; document.getElementById('kind').value='all'; document.getElementById('ymin').value='';
     document.getElementById('ymax').value=''; document.getElementById('mmax').value='';
     ['best','unrated','traded','noqual','noamort','nosub'].forEach(id=>document.getElementById(id).checked=(id==='best'));
     localStorage.setItem(SORT_KEY,JSON.stringify(state.sort));

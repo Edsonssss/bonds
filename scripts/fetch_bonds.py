@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Сбор данных по облигациям Московской биржи (режим TQCB, рублёвые корпоративные).
+Сбор данных по облигациям Московской биржи: TQCB (рублёвые корпоративные) + TQOB (ОФЗ).
+Облигации с плавающим купоном (флоатеры) исключаются из выборки по умолчанию (--include-floaters отменяет).
 
 Источники:
   1. ISS MOEX (iss.moex.com) — цены, номинал, погашение, купоны, доходности, дюрация, объёмы.
@@ -36,12 +37,16 @@ HIST_DIR = os.path.join(DATA_DIR, "history")
 
 UA = ("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) "
       "Chrome/124.0 Safari/537.36 moex-bond-screener/1.0 (+github-pages)")
-ISS_BOARD_URL = ("https://iss.moex.com/iss/engines/stock/markets/bonds/boards/TQCB/"
-                 "securities.json?iss.meta=off&iss.only=securities,marketdata")
+ISS_BOARD_URL_TMPL = ("https://iss.moex.com/iss/engines/stock/markets/bonds/boards/{board}/"
+                      "securities.json?iss.meta=off&iss.only=securities,marketdata")
+BOARDS = ("TQCB", "TQOB")   # TQCB — корпоративные, TQOB — гособлигации (ОФЗ)
+BOARD_LABEL = {"TQCB": "корпоративные облигации", "TQOB": "государственные облигации (ОФЗ)"}
+SOVEREIGN_RATING = {"agency": "Минфин России", "level": "ОФЗ", "date": None,
+                    "ordinal": 105, "book": None}
 BOND_PAGE_URL = "https://www.moex.com/ru/bonds/{secid}"
 ISS_COUPONS_URL = ("https://iss.moex.com/iss/securities/{secid}/coupons.json"
                    "?iss.meta=off&iss.only=coupons")
-ISS_HISTORY_URL = ("https://iss.moex.com/iss/history/engines/stock/markets/bonds/boards/TQCB/"
+ISS_HISTORY_URL = ("https://iss.moex.com/iss/history/engines/stock/markets/bonds/boards/{board}/"
                    "securities/{secid}.json?iss.meta=off&iss.only=history"
                    "&from={frm}&until={until}&limit=25")
 HISTORY_WINDOW_DAYS = 21   # календарных дней ≈ 15 торговых сессий
@@ -98,8 +103,8 @@ def iss_json(url: str, insecure: bool) -> dict:
 
 
 # ----------------------------------------------------------------------------- iss board
-def fetch_board(insecure: bool):
-    d = iss_json(ISS_BOARD_URL, insecure)
+def fetch_board(board: str, insecure: bool):
+    d = iss_json(ISS_BOARD_URL_TMPL.format(board=board), insecure)
     sec_cols = d["securities"]["columns"]
     md_cols = d["marketdata"]["columns"]
     secs = [dict(zip(sec_cols, r)) for r in d["securities"]["data"]]
@@ -313,11 +318,11 @@ def coupon_kind_from_schedule(secid: str, insecure: bool) -> str:
 
 
 # ----------------------------------------------------------------------------- liquidity history
-def fetch_history_stats(secid: str, insecure: bool, frm: str, until: str):
+def fetch_history_stats(secid: str, board: str, insecure: bool, frm: str, until: str):
     """Устойчивая ликвидность по ISS history: число сделок и оборот за последние
     ~15 торговых дней (подход М. Шардина: сделки должны идти регулярно, а не
     разовым всплеском; habr.com/ru/articles/893006)."""
-    d = iss_json(ISS_HISTORY_URL.format(secid=secid, frm=frm, until=until), insecure)
+    d = iss_json(ISS_HISTORY_URL.format(board=board, secid=secid, frm=frm, until=until), insecure)
     hist = d.get("history") or {}
     cols = hist.get("columns") or []
     rows = hist.get("data") or []
@@ -351,7 +356,7 @@ def _median(vals):
 
 
 # ----------------------------------------------------------------------------- main
-def build_record(sec, md, cached):
+def build_record(sec, md, cached, board="TQCB"):
     isin = sec.get("ISIN") or sec.get("SECID")
     price = first_positive(md.get("LAST"), md.get("WAPRICE"), md.get("MARKETPRICE"),
                            sec.get("PREVPRICE"))
@@ -376,12 +381,18 @@ def build_record(sec, md, cached):
     if ctype == "unknown" and cached:
         ctype = cached.get("coupon_kind") or "unknown"
 
-    issue_best = best_rating(cached.get("issue_ratings")) if cached else None
-    issuer_best = best_rating(cached.get("issuer_ratings")) if cached else None
+    if board == "TQOB":
+        # ОФЗ: суверенный кредитный риск — вместо рейтинга выпуска ставим метку ОФЗ
+        issue_best = dict(SOVEREIGN_RATING)
+        issuer_best = dict(SOVEREIGN_RATING)
+    else:
+        issue_best = best_rating(cached.get("issue_ratings")) if cached else None
+        issuer_best = best_rating(cached.get("issuer_ratings")) if cached else None
 
     return {
         "secid": sec.get("SECID"),
         "isin": isin,
+        "kind": "ofz" if board == "TQOB" else "corp",
         "shortname": sec.get("SHORTNAME"),
         "secname": sec.get("SECNAME"),
         "listlevel": sec.get("LISTLEVEL"),
@@ -462,6 +473,8 @@ def main():
                     help="минимальный порог рейтинга в итоговом bonds.json")
     ap.add_argument("--include-unrated", action="store_true",
                     help="включать в bonds.json бумаги без данных о рейтинге (со rating=null)")
+    ap.add_argument("--include-floaters", action="store_true",
+                    help="не исключать облигации с плавающим купоном из выборки")
     ap.add_argument("--coupon-cap", type=int, default=80,
                     help="сколько бумаг за запуск уточнять по купонному графику ISS")
     ap.add_argument("--skip-history", action="store_true")
@@ -479,13 +492,19 @@ def main():
                     help="пресет «лучшие»: потолок YTM над медианой выборки, пп")
     args = ap.parse_args()
 
-    print("1/5 ISS: загрузка режима TQCB ...", flush=True)
-    secs, mds = fetch_board(args.insecure)
-    secs = [s for s in secs if s.get("FACEUNIT") == "SUR"]  # только рублёвый номинал
+    print("1/5 ISS: загрузка режимов TQCB (корпоративные) и TQOB (ОФЗ) ...", flush=True)
+    secs, mds, boards = [], {}, {}
+    for board in BOARDS:
+        b_secs, b_mds = fetch_board(board, args.insecure)
+        b_secs = [s for s in b_secs if s.get("FACEUNIT") == "SUR"]  # только рублёвый номинал
+        for s in b_secs:
+            boards[s["SECID"]] = board
+        secs.extend(b_secs)
+        mds.update(b_mds)
+        print(f"    {board} ({BOARD_LABEL[board]}): {len(b_secs)} бумаг с рублёвым номиналом", flush=True)
     if args.limit:
         secs = secs[:args.limit]
     secids = [s["SECID"] for s in secs]
-    print(f"    бумаг с рублёвым номиналом: {len(secs)}", flush=True)
 
     cache_path = os.path.join(DATA_DIR, "ratings_cache.json")
     cache = load_cache(cache_path)
@@ -495,9 +514,16 @@ def main():
     by_ts = sorted((s for s in secids if s in cache),
                    key=lambda s: cache[s].get("ts") or "")
     rotation = by_ts[:max(0, args.rotation)]
-    targets = list(dict.fromkeys(missing + rotation))
+    targets = [s for s in dict.fromkeys(missing + rotation) if boards.get(s) != "TQOB"]
+    # ОФЗ — суверенный кредитный риск, рейтинг выпуска не нужен: фиксируем метку в кэше
+    n_sovereign = 0
+    for s in secids:
+        if boards.get(s) == "TQOB" and not (cache.get(s) or {}).get("sovereign"):
+            cache[s] = {"ts": now_iso, "sovereign": True, "issue_ratings": [],
+                        "issuer_ratings": [], "qualified_only": False}
+            n_sovereign += 1
     print(f"2/5 Рейтинги: новых бумаг {len(missing)}, ротация {len(rotation)}, "
-          f"запросов к moex.com: {len(targets)}", flush=True)
+          f"запросов к moex.com: {len(targets)} (ОФЗ без запросов: {n_sovereign})", flush=True)
 
     ok, fail = 0, 0
 
@@ -563,12 +589,19 @@ def main():
     print("4/5 Формирование records ...", flush=True)
     records = []
     for s in secs:
-        rec = build_record(s, mds.get(s["SECID"], {}), cache.get(s["SECID"]))
+        rec = build_record(s, mds.get(s["SECID"], {}), cache.get(s["SECID"]),
+                           boards.get(s["SECID"], "TQCB"))
         if passes_min_rating(rec, args.min_ordinal):
             records.append(rec)
         elif args.include_unrated and rec["rating_issue"] is None:
             rec = dict(rec, rating_issue=None)
             records.append(rec)
+    n_float_raw = sum(1 for r in records if r["coupon_type"] == "float")
+    if args.include_floaters:
+        print(f"    флоатеры оставлены в выборке (флаг --include-floaters): {n_float_raw}", flush=True)
+    else:
+        records = [r for r in records if r["coupon_type"] != "float"]
+        print(f"    флоатеры исключены из выборки: {n_float_raw} бумаг", flush=True)
     records.sort(key=lambda r: (-(r["ytm"] or 0)))
 
     # 4b/5 устойчивая ликвидность за ~15 торговых дней (1 запрос на бумагу к ISS history)
@@ -576,7 +609,8 @@ def main():
     until = dt.date.today().isoformat()
     hist = {}
     with ThreadPoolExecutor(max_workers=args.threads) as pool:
-        futs = {pool.submit(fetch_history_stats, r["secid"], args.insecure, frm, until): r["secid"]
+        futs = {pool.submit(fetch_history_stats, r["secid"], r["kind"] == "ofz" and "TQOB" or "TQCB",
+                            args.insecure, frm, until): r["secid"]
                 for r in records}
         for i, fut in enumerate(as_completed(futs), 1):
             try:
@@ -611,11 +645,16 @@ def main():
     bonds_doc = {
         "meta": {
             "generated_at": now_iso,
-            "board": "TQCB",
-            "market": "Мосбиржа, режим Т+: облигации — безадресные (корпоративные, рублёвые)",
-            "min_rating": "ruA и выше (национальная шкала; порог ordinal >= %d)" % args.min_ordinal,
+            "board": "TQCB + TQOB",
+            "market": ("Мосбиржа, режим Т+: облигации — безадресные; TQCB — корпоративные, "
+                       "TQOB — государственные (ОФЗ); рублёвый номинал"),
+            "boards": dict(BOARD_LABEL),
+            "min_rating": "ruA и выше для корпоративных (национальная шкала; порог ordinal >= %d); ОФЗ — без рейтинга (суверенный риск)" % args.min_ordinal,
+            "floaters": {"excluded_from_sample": not args.include_floaters,
+                         "count_excluded": n_float_raw},
             "top_criteria": {
-                "description": ("Пресет «лучшие»: фиксированный купон (флоатеры исключены); устойчивая "
+                "description": ("Пресет «лучшие»: фиксированный купон (флоатеры исключены из выборки целиком); "
+                                "устойчивая "
                                 "ликвидность — в среднем ≥%.0f сделки/день и ≥%.1f млн ₽/день за последние "
                                 "~15 торговых дней, сделки в ≥%.0f%% дней; объём выпуска ≥%.1f млрд ₽; не "
                                 "субординированная; спред bid/ask ≤%.0f%% (если есть котировки); YTM не выше "
@@ -635,11 +674,14 @@ def main():
                 ],
             },
             "count": len(records),
+            "count_ofz": sum(1 for r in records if r["kind"] == "ofz"),
+            "count_corp": sum(1 for r in records if r["kind"] == "corp"),
             "sources": {
-                "iss": ISS_BOARD_URL,
+                "iss": {b: ISS_BOARD_URL_TMPL.format(board=b) for b in BOARDS},
                 "ratings": "https://www.moex.com/ru/bonds/<SECID> (встроенный JSON issueCreditRatingData)",
             },
             "legend": {
+                "kind": {"corp": "Корпоративная облигация", "ofz": "Государственная облигация (ОФЗ)"},
                 "coupon_type": COUPON_TYPE_LABEL,
                 "ytm": "Доходность к погашению (эффективная), % годовых",
                 "price": "Цена, %% от номинала",
@@ -668,11 +710,12 @@ def main():
             pass
         print(f"    history: {today}.json, всего файлов: {len(os.listdir(HIST_DIR))}", flush=True)
 
-    n_float = sum(1 for r in records if r["coupon_type"] == "float")
+    n_ofz = sum(1 for r in records if r["kind"] == "ofz")
     n_fix = sum(1 for r in records if r["coupon_type"].startswith("fix"))
     n_qual = sum(1 for r in records if r["qualified_only"])
     n_offer = sum(1 for r in records if r["offer_date"])
-    print(f"5/5 Готово. всего: {len(records)}, «лучших»: {n_top}. фикс/флоат: {n_fix}/{n_float}, "
+    print(f"5/5 Готово. всего: {len(records)} (корп: {len(records) - n_ofz}, ОФЗ: {n_ofz}), "
+          f"«лучших»: {n_top}, флоатеров исключено: {n_float_raw}, "
           f"с офертой: {n_offer}, только для квалов: {n_qual}", flush=True)
 
 

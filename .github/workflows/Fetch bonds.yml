@@ -1,0 +1,32 @@
+name: Fetch bonds
+
+on:
+  schedule:
+    # 22:00 МСК (UTC+3) = 19:00 UTC, понедельник–пятница
+    - cron: "0 19 * * 1-5"
+  workflow_dispatch: # кнопка ручного запуска во вкладке Actions
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+
+      - name: Run fetch_bonds.py
+        run: python scripts/fetch_bonds.py
+        # если скрипту нужны токены/ключи — раскомментируйте:
+        # env:
+        #   API_TOKEN: ${{ secrets.API_TOKEN }}

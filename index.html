@@ -15,14 +15,15 @@
     --mono:ui-monospace,'Cascadia Mono',Menlo,Consolas,monospace;
   }
   *{box-sizing:border-box}
+  html{font-size:20px}
   html,body{margin:0;padding:0}
   body{
     background:linear-gradient(180deg,var(--bg) 0%,var(--bg2) 100%);
     color:var(--tx);
-    font:15px/1.45 system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+    font:18.75px/1.45 system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
     min-height:100vh;
   }
-  .wrap{max-width:1280px;margin:0 auto;padding:clamp(12px,2.5vw,28px)}
+  .wrap{max-width:100%;margin:0 auto;padding:clamp(12px,2.5vw,28px)}
 
   header.hero{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between;margin-bottom:14px}
   h1{font-size:clamp(1.35rem,3.6vw,2.1rem);margin:0 0 4px;font-weight:700;letter-spacing:.2px}
@@ -50,7 +51,7 @@
   .chip.on{color:#fff;background:var(--card2);border-color:var(--acc)}
 
   .table-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--card)}
-  table{border-collapse:collapse;width:100%;min-width:980px;font-size:.88rem}
+  table{border-collapse:collapse;width:100%;min-width:900px;font-size:.88rem}
   thead th{
     position:sticky;top:0;z-index:2;background:var(--card2);color:var(--tx2);
     font-weight:600;font-size:.74rem;text-transform:uppercase;letter-spacing:.05em;
@@ -63,7 +64,7 @@
   .tk{font-family:var(--mono);font-weight:700;color:var(--acc);text-decoration:none}
   .tk:hover{text-decoration:underline}
   .star{color:var(--gold);font-size:.9rem}
-  .nm{max-width:230px;overflow:hidden;text-overflow:ellipsis}
+  .nm{max-width:280px;overflow:hidden;text-overflow:ellipsis}
   .nm div{overflow:hidden;text-overflow:ellipsis}
   .nm .sub{font-size:.72rem;color:var(--tx3)}
   .badge{display:inline-block;border-radius:6px;padding:2px 7px;font-size:.78rem;font-weight:600;font-family:var(--mono)}
@@ -105,7 +106,7 @@
   .guide .note{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:16px 0 4px}
   @media (max-width:640px){
     .wrap{padding:10px}
-    table{font-size:.82rem;min-width:880px}
+    table{font-size:.82rem;min-width:820px}
     tbody td,thead th{padding:7px 8px}
   }
 </style>
@@ -208,8 +209,9 @@
       (суверенный риск), поэтому вместо рейтинга — золотой бейдж «ОФЗ». Облигации с плавающим купоном
       (включая ОФЗ-ПК и ОФЗ-ИН) исключены из выборки целиком: их будущие выплаты неизвестны.</p>
       <p><b>Цена</b> — в процентах от номинала (последняя сделка, при отсутствии сделок — средневзвешенная/предыдущая).
-      <b>Купон</b> — ставка годовых и размер выплаты в рублях на один купон (период — при наведении).
-      Тип: <b>фиксированный</b> (все будущие купоны известны), <b>фикс. с необъявленными купонами</b>, <b>без купона</b>.
+      <b>Купон %</b> — ставка годовых; <b>Купон ₽</b> — размер выплаты в рублях на один купон (период — при наведении на колонку в данных).
+      Тип купона в таблице не показывается отдельной колонкой: в выборке только фиксированные бумаги
+      (флоатеры исключены), тип остаётся в данных и фильтре «Купон».
       <b>YTM</b> — эффективная доходность к погашению по данным биржи, % годовых (для бумаг с офертой см. колонку «Оферта»).
       <b>Дюрация</b> — чувствительность к ставкам, лет. <b>НКД</b> — накопленный купонный доход, руб.
       <b>Объём</b> — оборот торгов за день (ликвидность). <b>КИ</b> — бумага доступна только квалифицированным инвесторам.
@@ -403,27 +405,11 @@
 
 <script>
 'use strict';
-const COUPON_LABEL = {
-  fix: 'фикс.', fix_unknown: 'фикс.*', float: 'плав.',
-  none: 'без купона', unknown: 'н/д'
-};
-const COUPON_TITLE = {
-  fix: 'Фиксированный купон (будущие выплаты известны)',
-  fix_unknown: 'Фиксированный купон; часть будущих выплат ещё не объявлена',
-  float: 'Плавающий купон (ключевая ставка / RUONIA / ИПЦ и т. п.)',
-  none: 'Без купонных выплат',
-  unknown: 'Тип купона не определён'
-};
 const RATING_CLASS = o => o >= 100 ? 'r-aaa' : o >= 85 ? 'r-aa' : o >= 70 ? 'r-a' : o >= 55 ? 'r-bbb' : 'r-low';
 
 const COLS = [
-  {key:'secid',  label:'Тикер', num:false, get:b=>b.secid, cell:b=>[
-      `<a class="tk" href="https://www.moex.com/ru/bonds/${b.secid}" target="_blank" rel="noopener">${esc(b.secid)}</a>`,
-      b.top ? '<span class="star" title="Пресет «лучшие»: ликвидный выпуск с фиксированным купоном">★</span>' : '',
-      b.qualified_only ? '<span class="tag ki" title="Только для квалифицированных инвесторов">КИ</span>' : ''
-    ].join(' ')},
   {key:'shortname', label:'Название', num:false, get:b=>b.shortname||'', cell:b=>`
-    <div class="nm"><div title="${esc(b.secname||'')}">${esc(b.shortname||'')}</div><div class="sub">${esc(b.isin||'')}</div></div>`},
+    <div class="nm">${b.top?'<span class="star" title="Пресет «лучшие»: ликвидный выпуск с фиксированным купоном">★</span> ':''}<a class="tk" href="https://www.moex.com/ru/bonds/${b.secid}" target="_blank" rel="noopener" title="${esc(b.secname||'')}">${esc(b.shortname||'')}</a>${b.qualified_only?' <span class="tag ki" title="Только для квалифицированных инвесторов">КИ</span>':''}<div class="sub">${esc(b.isin||'')}</div></div>`},
   {key:'rating', label:'Рейтинг', num:true, get:b=>b.rating_issue? b.rating_issue.ordinal : -1, cell:b=>{
       const r=b.rating_issue;
       if(!r) return '<span class="tag">н/д</span>';
@@ -434,28 +420,23 @@ const COLS = [
   {key:'price', label:'Цена, %', num:true, get:b=>b.price??-1, cell:b=>{
       const ch=b.price_change_pct;
       const ar=(ch==null||ch===0)?'':` <span class="${ch>0?'px-up':'px-dn'}">${ch>0?'▲':'▼'}${Math.abs(ch).toFixed(2)}</span>`;
-      return (b.price==null?'—':b.price.toFixed(2))+ar;}},
+      const px=b.price==null?'—':b.price.toFixed(2);
+      return b.price!=null&&b.price<=100?`<b class="ytm-hi">${px}</b>`+ar:px+ar;}},
   {key:'facevalue', label:'Номинал, ₽', num:true, get:b=>b.facevalue??0, cell:b=>fmt(b.facevalue)},
-  {key:'coupon_percent', label:'Купон, % год.', num:true, get:b=>b.coupon_percent??-1, cell:b=>{
+  {key:'coupon_percent', label:'Купон %', num:true, get:b=>b.coupon_percent??-1, cell:b=>{
       if(b.coupon_type==='none') return '—';
       return b.coupon_percent==null?'—':b.coupon_percent.toFixed(2)+'%';}},
-  {key:'coupon_value', label:'Купон, ₽/выплата', num:true, get:b=>b.coupon_value??-1, cell:b=>{
+  {key:'coupon_value', label:'Купон ₽', num:true, get:b=>b.coupon_value??-1, cell:b=>{
       if(b.coupon_type==='none') return '—';
       return b.coupon_value==null?'—':fmt2(b.coupon_value);}},
-  {key:'coupon_type', label:'Купон', num:false, get:b=>b.coupon_type, cell:b=>
-      `<span class="tag ${b.coupon_type==='float'?'float':b.coupon_type&&b.coupon_type.startsWith('fix')?'fix':''}" title="${COUPON_TITLE[b.coupon_type]||''}">${COUPON_LABEL[b.coupon_type]||'н/д'}</span>`},
   {key:'ytm', label:'YTM, %', num:true, get:b=>b.ytm??-999, cell:b=>
       b.ytm==null?'—':`<b class="ytm-hi">${b.ytm.toFixed(2)}</b>`},
-  {key:'maturity', label:'Погашение', num:true, get:b=>b.years_to_maturity??9999, cell:b=>{
-      if(!b.maturity) return '—';
-      const y=b.years_to_maturity==null?'':` <span class="sub" style="color:var(--tx3)">${(Math.round(b.years_to_maturity*12)/12).toFixed(1)} л</span>`;
-      return fmtDate(b.maturity)+y;}},
+  {key:'maturity', label:'Погашение', num:true, get:b=>b.years_to_maturity??9999, cell:b=>
+      b.maturity?fmtDate(b.maturity):'—'},
   {key:'duration_years', label:'Дюрация, л', num:true, extra:true, get:b=>b.duration_years??-1, cell:b=>b.duration_years==null?'—':b.duration_years.toFixed(2)},
   {key:'accint', label:'НКД, ₽', num:true, extra:true, get:b=>b.accint??0, cell:b=>fmt2(b.accint||0)},
-  {key:'offer_date', label:'Оферта', num:true, extra:true, get:b=>b.offer_date||'9999', cell:b=>{
-      if(!b.offer_date) return '—';
-      const k=b.offer_kind==='put'?'put':b.offer_kind==='call'?'call':'';
-      return fmtDate(b.offer_date)+(k?` <span class="tag" title="${k==='put'?'Оферта с правом выкупа (put)':'Call-оферта'}">${k}</span>`:'');}},
+  {key:'offer_date', label:'Оферта', num:true, extra:true, get:b=>b.offer_date||'9999', cell:b=>
+      b.offer_date?fmtDate(b.offer_date):'—'},
   {key:'valtoday_mln', label:'Объём, млн ₽', num:true, extra:true, get:b=>b.valtoday_mln??0, cell:b=>fmt(b.valtoday_mln||0)},
   {key:'avg_trades_15d', label:'Сделок/день (15д)', num:true, extra:true, get:b=>b.avg_trades_15d??-1, cell:b=>b.avg_trades_15d==null?'—':b.avg_trades_15d.toFixed(1)},
   {key:'avg_volume_mln_15d', label:'Оборот/день, млн ₽ (15д)', num:true, extra:true, get:b=>b.avg_volume_mln_15d??-1, cell:b=>b.avg_volume_mln_15d==null?'—':fmt2(b.avg_volume_mln_15d)},
@@ -478,7 +459,7 @@ let ALL=[];
 function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 function fmt(v){return v==null?'—':new Intl.NumberFormat('ru-RU').format(v);}
 function fmt2(v){return v==null?'—':new Intl.NumberFormat('ru-RU',{maximumFractionDigits:2}).format(v);}
-function fmtDate(d){const p=d.split('-');return p.length===3?`${p[2]}.${p[1]}.${p[0]}`:d;}
+function fmtDate(d){const p=d.split('-');return p.length===3?`${p[2]}.${p[1]}.${p[0].slice(-2)}`:d;}
 
 function filtered(){
   const q=state.q.trim().toLowerCase();
@@ -504,7 +485,7 @@ function filtered(){
 
 function sorted(rows){
   const {key,dir}=state.sort;
-  const col=COLS.find(c=>c.key===key)||COLS[8];
+  const col=COLS.find(c=>c.key===key)||COLS.find(c=>c.key==='ytm');
   return rows.slice().sort((a,b)=>{
     const va=col.get(a), vb=col.get(b);
     if(typeof va==='string'||typeof vb==='string') return String(va).localeCompare(String(vb),'ru')*dir;

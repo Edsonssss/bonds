@@ -140,10 +140,11 @@ python3 -m http.server 8000               # открыть http://localhost:8000
 (тест на первых N бумагах), `--min-ordinal` (порог рейтинга: 100=ruAAA,
 75=ruA, 70=ruA−), `--include-unrated` (добавить бумаги без рейтинга), `--threads`.
 
-Если скрипт падает с `SSL: CERTIFICATE_VERIFY_FAILED ... self-signed
-certificate in certificate chain` — в системе нет корня Минцифры (см.
-`certs/README.md`): установите его в системное хранилище или соберите бандл
-и запустите с переменной `SSL_CERT_FILE`.
+При ошибке `SSL: CERTIFICATE_VERIFY_FAILED ... self-signed certificate in
+certificate chain` (в системе нет корня Минцифры) скрипт **сам** повторит
+запросы с сертификатами из папки `certs/` — они едут вместе с репозиторием,
+ничего устанавливать не нужно. Явно доверить корень системе или собрать бандл
+`SSL_CERT_FILE` можно по инструкции в `certs/README.md`.
 
 ## Отказ от ответственности
 

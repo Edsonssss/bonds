@@ -71,6 +71,37 @@ _CYR = str.maketrans("АВЕКМНОРСТУХ", "ABEKMHOPCTYX")
 
 
 # ----------------------------------------------------------------------------- http
+CA_DIR = os.path.join(REPO, "certs")  # корень и Sub CA НУЦ Минцифры (см. certs/README.md)
+
+_FALLBACK_CTX = None
+_FALLBACK_LOOKED = False
+
+
+def _fallback_ctx():
+    """SSL-контекст с сертификатами НУЦ Минцифры из certs/ (ленивый, кэшируется).
+
+    Нужен там, где системное хранилище доверия не содержит Russian Trusted Root CA
+    (GitHub Actions runner, свежие Linux-контейнеры): с 2026-04 сертификаты *.moex.com
+    выпущены НУЦ Минцифры, без этого корня проверка TLS падает с CERTIFICATE_VERIFY_FAILED.
+    """
+    global _FALLBACK_CTX, _FALLBACK_LOOKED
+    if not _FALLBACK_LOOKED:
+        _FALLBACK_LOOKED = True
+        if os.path.isdir(CA_DIR):
+            ctx = ssl.create_default_context()
+            loaded = False
+            for name in sorted(os.listdir(CA_DIR)):
+                if name.lower().endswith((".crt", ".pem")):
+                    try:
+                        ctx.load_verify_locations(os.path.join(CA_DIR, name))
+                        loaded = True
+                    except (ssl.SSLError, ValueError, OSError):
+                        pass
+            if loaded:
+                _FALLBACK_CTX = ctx
+    return _FALLBACK_CTX
+
+
 def _ctx(insecure: bool):
     if insecure:
         return ssl._create_unverified_context()
@@ -79,6 +110,7 @@ def _ctx(insecure: bool):
 
 def http_get(url: str, timeout: int = 40, insecure: bool = False, retries: int = 2) -> bytes:
     last_err = None
+    ctx = _ctx(insecure)
     for attempt in range(retries + 1):
         try:
             req = urllib.request.Request(url, headers={
@@ -87,13 +119,20 @@ def http_get(url: str, timeout: int = 40, insecure: bool = False, retries: int =
                 "Accept-Encoding": "gzip",
                 "Accept-Language": "ru-RU,ru;q=0.9",
             })
-            with urllib.request.urlopen(req, timeout=timeout, context=_ctx(insecure)) as r:
+            with urllib.request.urlopen(req, timeout=timeout, context=ctx) as r:
                 raw = r.read()
                 if r.headers.get("Content-Encoding") == "gzip":
                     raw = gzip.decompress(raw)
                 return raw
         except Exception as e:  # noqa: BLE001 - сетевые ошибки любого рода ретраим
             last_err = e
+            # Системное хранилище не доверяет корню НУЦ Минцифры (self-signed certificate
+            # in certificate chain) — следующая попытка идёт с сертификатами из certs/.
+            if (not insecure and "CERTIFICATE_VERIFY_FAILED" in str(e)
+                    and _fallback_ctx() is not None):
+                ctx = _fallback_ctx()
+                print("SSL: системное хранилище не содержит корень НУЦ Минцифры — "
+                      "применяю сертификаты из certs/ (см. certs/README.md)", file=sys.stderr)
             time.sleep(0.8 * (attempt + 1))
     raise RuntimeError(f"GET {url} failed: {last_err}")
 

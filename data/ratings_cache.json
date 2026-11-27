@@ -8903,7 +8903,7 @@
   "coupon_kind": "fix"
  },
  "RU000A1013N6": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-11-27T08:03:52Z",
   "issue_ratings": [],
   "issuer_ratings": [
    {
@@ -8988,7 +8988,7 @@
   "coupon_kind": "fix"
  },
  "RU000A100ZB9": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-11-27T08:03:52Z",
   "issue_ratings": [
    {
     "agency": "АКРА",
@@ -9047,7 +9047,7 @@
   "coupon_kind": "fix"
  },
  "RU000A1013U1": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-11-27T08:03:52Z",
   "issue_ratings": [
    {
     "agency": "Эксперт РА",
@@ -9092,14 +9092,14 @@
   "coupon_kind": "fix"
  },
  "RU000A1014U9": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-11-27T08:03:52Z",
   "issue_ratings": [],
   "issuer_ratings": [],
   "qualified_only": false,
   "coupon_kind": "float"
  },
  "RU000A101012": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-11-27T08:03:52Z",
   "issue_ratings": [
    {
     "agency": "Эксперт РА",
@@ -9144,7 +9144,7 @@
   "coupon_kind": "fix"
  },
  "RU000A1016N9": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-11-27T08:03:52Z",
   "issue_ratings": [
    {
     "agency": "АКРА",
@@ -9189,7 +9189,7 @@
   "coupon_kind": "fix"
  },
  "RU000A1016B4": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-11-27T08:03:52Z",
   "issue_ratings": [
    {
     "agency": "АКРА",
@@ -9203,7 +9203,7 @@
   "coupon_kind": "float"
  },
  "RU000A1015T8": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-11-27T08:03:52Z",
   "issue_ratings": [],
   "issuer_ratings": [
    {
@@ -9235,7 +9235,7 @@
   "coupon_kind": "float"
  },
  "RU000A1014J2": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-11-27T08:03:52Z",
   "issue_ratings": [],
   "issuer_ratings": [
    {
@@ -9279,7 +9279,7 @@
   "coupon_kind": "fix"
  },
  "RU000A101780": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-11-27T08:03:52Z",
   "issue_ratings": [],
   "issuer_ratings": [
    {
@@ -9311,7 +9311,7 @@
   "coupon_kind": "float"
  },
  "RU000A101590": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-11-27T08:03:52Z",
   "issue_ratings": [
    {
     "agency": "Эксперт РА",
@@ -9362,7 +9362,7 @@
   "coupon_kind": "float"
  },
  "RU000A1018N5": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-11-27T08:03:52Z",
   "issue_ratings": [],
   "issuer_ratings": [
    {
@@ -9388,7 +9388,7 @@
   "coupon_kind": "float"
  },
  "RU000A1018M7": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-11-27T08:03:52Z",
   "issue_ratings": [
    {
     "agency": "АКРА",
@@ -9402,7 +9402,7 @@
   "coupon_kind": "fix"
  },
  "RU000A101CQ4": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-11-27T08:03:52Z",
   "issue_ratings": [
    {
     "agency": "Эксперт РА",
@@ -9429,7 +9429,7 @@
   "coupon_kind": "float"
  },
  "RU000A1018T2": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-11-27T08:03:52Z",
   "issue_ratings": [
    {
     "agency": "АКРА",
@@ -9443,7 +9443,7 @@
   "coupon_kind": "float"
  },
  "RU000A1017J5": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-11-27T08:03:52Z",
   "issue_ratings": [
    {
     "agency": "АКРА",
@@ -9488,7 +9488,7 @@
   "coupon_kind": "fix"
  },
  "RU000A1019A0": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-11-27T08:03:52Z",
   "issue_ratings": [
    {
     "agency": "АКРА",
@@ -9502,7 +9502,7 @@
   "coupon_kind": "fix"
  },
  "RU000A101DA6": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-11-27T08:03:52Z",
   "issue_ratings": [
    {
     "agency": "АКРА",
@@ -9516,7 +9516,7 @@
   "coupon_kind": "fix"
  },
  "RU000A101CL5": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-11-27T08:03:52Z",
   "issue_ratings": [
    {
     "agency": "Эксперт РА",
@@ -9561,14 +9561,14 @@
   "coupon_kind": "fix"
  },
  "RU000A101D96": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-11-27T08:03:52Z",
   "issue_ratings": [],
   "issuer_ratings": [],
   "qualified_only": false,
   "coupon_kind": "fix"
  },
  "RU000A101DB4": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-11-27T08:03:52Z",
   "issue_ratings": [
    {
     "agency": "АКРА",
@@ -9582,7 +9582,7 @@
   "coupon_kind": "fix"
  },
  "RU000A101J33": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-11-27T08:03:52Z",
   "issue_ratings": [],
   "issuer_ratings": [
    {
@@ -9620,7 +9620,7 @@
   "coupon_kind": "fix"
  },
  "RU000A101H92": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-11-27T08:03:52Z",
   "issue_ratings": [],
   "issuer_ratings": [
    {
@@ -9658,7 +9658,7 @@
   "coupon_kind": "fix"
  },
  "RU000A101FG8": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-11-27T08:03:52Z",
   "issue_ratings": [
    {
     "agency": "АКРА",
@@ -9709,7 +9709,7 @@
   "coupon_kind": "fix"
  },
  "RU000A101GD3": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-11-27T08:03:52Z",
   "issue_ratings": [
    {
     "agency": "АКРА",
@@ -9754,7 +9754,7 @@
   "coupon_kind": "fix"
  },
  "RU000A101H84": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-11-27T08:03:52Z",
   "issue_ratings": [
    {
     "agency": "АКРА",
@@ -9811,7 +9811,7 @@
   "coupon_kind": "float"
  },
  "RU000A101JD7": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-11-27T08:03:52Z",
   "issue_ratings": [
    {
     "agency": "АКРА",
@@ -9825,7 +9825,7 @@
   "coupon_kind": "fix"
  },
  "RU000A101LS1": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-11-27T08:03:52Z",
   "issue_ratings": [
    {
     "agency": "АКРА",
@@ -9882,7 +9882,7 @@
   "coupon_kind": "fix"
  },
  "RU000A101M04": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-11-27T08:03:52Z",
   "issue_ratings": [
    {
     "agency": "АКРА",
@@ -9939,7 +9939,7 @@
   "coupon_kind": "fix"
  },
  "RU000A101FH6": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-11-27T08:03:52Z",
   "issue_ratings": [
    {
     "agency": "Эксперт РА",
@@ -10002,7 +10002,7 @@
   "coupon_kind": "fix"
  },
  "RU000A101P27": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-11-27T08:03:52Z",
   "issue_ratings": [
    {
     "agency": "Эксперт РА",
@@ -10047,7 +10047,7 @@
   "coupon_kind": "fix"
  },
  "RU000A101MB5": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-11-27T08:03:52Z",
   "issue_ratings": [
    {
     "agency": "АКРА",
@@ -10104,7 +10104,7 @@
   "coupon_kind": "fix"
  },
  "RU000A101RJ7": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-11-27T08:03:52Z",
   "issue_ratings": [
    {
     "agency": "АКРА",
@@ -10137,7 +10137,7 @@
   "coupon_kind": "fix"
  },
  "RU000A101RV2": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-11-27T08:03:52Z",
   "issue_ratings": [],
   "issuer_ratings": [
    {
@@ -10193,7 +10193,7 @@
   "coupon_kind": "fix"
  },
  "RU000A101RW0": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-11-27T08:03:52Z",
   "issue_ratings": [],
   "issuer_ratings": [
    {
@@ -10249,7 +10249,7 @@
   "coupon_kind": "fix"
  },
  "RU000A101QN1": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-11-27T08:03:52Z",
   "issue_ratings": [
    {
     "agency": "АКРА",
@@ -10294,7 +10294,7 @@
   "coupon_kind": "fix"
  },
  "RU000A101RZ3": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-11-27T08:03:52Z",
   "issue_ratings": [],
   "issuer_ratings": [
    {
@@ -10350,7 +10350,7 @@
   "coupon_kind": "fix"
  },
  "RU000A101Q26": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-11-27T08:03:52Z",
   "issue_ratings": [
    {
     "agency": "Эксперт РА",
@@ -10395,7 +10395,7 @@
   "coupon_kind": "float"
  },
  "RU000A101S16": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-11-27T08:03:52Z",
   "issue_ratings": [],
   "issuer_ratings": [
    {
@@ -10451,7 +10451,7 @@
   "coupon_kind": "fix"
  },
  "RU000A101S08": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-11-27T08:03:52Z",
   "issue_ratings": [],
   "issuer_ratings": [
    {
@@ -10507,7 +10507,7 @@
   "coupon_kind": "fix"
  },
  "RU000A101QL5": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-11-27T08:03:52Z",
   "issue_ratings": [
    {
     "agency": "АКРА",
@@ -10552,7 +10552,7 @@
   "coupon_kind": "fix"
  },
  "RU000A101NH0": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-11-27T08:03:52Z",
   "issue_ratings": [
    {
     "agency": "АКРА",
@@ -10615,7 +10615,7 @@
   "coupon_kind": "fix"
  },
  "RU000A101SD8": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-11-27T08:03:52Z",
   "issue_ratings": [
    {
     "agency": "АКРА",
@@ -10660,7 +10660,7 @@
   "coupon_kind": "fix"
  },
  "RU000A101T56": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-11-27T08:03:52Z",
   "issue_ratings": [],
   "issuer_ratings": [
    {
@@ -10692,7 +10692,7 @@
   "coupon_kind": "fix"
  },
  "RU000A101TB0": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-11-27T08:03:52Z",
   "issue_ratings": [
    {
     "agency": "АКРА",
@@ -10749,7 +10749,7 @@
   "coupon_kind": "fix"
  },
  "RU000A101T72": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-11-27T08:03:52Z",
   "issue_ratings": [],
   "issuer_ratings": [
    {
@@ -10781,7 +10781,7 @@
   "coupon_kind": "float"
  },
  "RU000A101SC0": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-11-27T08:03:52Z",
   "issue_ratings": [
    {
     "agency": "АКРА",
@@ -10826,7 +10826,7 @@
   "coupon_kind": "fix"
  },
  "RU000A101T64": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-11-27T08:03:52Z",
   "issue_ratings": [
    {
     "agency": "Эксперт РА",
@@ -10871,7 +10871,7 @@
   "coupon_kind": "fix"
  },
  "RU000A101SF3": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-11-27T08:03:52Z",
   "issue_ratings": [
    {
     "agency": "Эксперт РА",
@@ -10922,7 +10922,7 @@
   "coupon_kind": "fix"
  },
  "RU000A101TD6": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-11-27T08:03:52Z",
   "issue_ratings": [
    {
     "agency": "АКРА",
@@ -10936,7 +10936,7 @@
   "coupon_kind": "fix"
  },
  "RU000A101U95": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-11-27T08:03:52Z",
   "issue_ratings": [
    {
     "agency": "АКРА",
@@ -10950,7 +10950,7 @@
   "coupon_kind": "fix"
  },
  "RU000A101UE2": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-11-27T08:03:52Z",
   "issue_ratings": [],
   "issuer_ratings": [
    {
@@ -10982,7 +10982,7 @@
   "coupon_kind": "fix"
  },
  "RU000A101U61": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-11-27T08:03:52Z",
   "issue_ratings": [
    {
     "agency": "Эксперт РА",
@@ -11015,7 +11015,7 @@
   "coupon_kind": "fix"
  },
  "RU000A101UU8": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-11-27T08:03:52Z",
   "issue_ratings": [
    {
     "agency": "Эксперт РА",
@@ -11029,7 +11029,7 @@
   "coupon_kind": "fix"
  },
  "RU000A101UW4": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-11-27T08:03:52Z",
   "issue_ratings": [
    {
     "agency": "Эксперт РА",
@@ -11043,7 +11043,7 @@
   "coupon_kind": "fix"
  },
  "RU000A101TT2": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-11-27T08:03:52Z",
   "issue_ratings": [
    {
     "agency": "АКРА",
@@ -11100,7 +11100,7 @@
   "coupon_kind": "fix"
  },
  "RU000A101Z17": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-11-27T08:03:52Z",
   "issue_ratings": [
    {
     "agency": "Эксперт РА",
@@ -11145,7 +11145,7 @@
   "coupon_kind": "fix"
  },
  "RU000A101ZU7": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-11-27T08:03:52Z",
   "issue_ratings": [
    {
     "agency": "АКРА",
@@ -11159,7 +11159,7 @@
   "coupon_kind": "fix"
  },
  "RU000A101Z74": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-11-27T08:03:52Z",
   "issue_ratings": [
    {
     "agency": "АКРА",
@@ -11204,7 +11204,7 @@
   "coupon_kind": "fix"
  },
  "RU000A102192": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-11-27T08:03:52Z",
   "issue_ratings": [],
   "issuer_ratings": [
    {
@@ -11230,7 +11230,7 @@
   "coupon_kind": "float"
  },
  "RU000A1021A6": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-11-27T08:03:52Z",
   "issue_ratings": [],
   "issuer_ratings": [
    {
@@ -11256,7 +11256,7 @@
   "coupon_kind": "float"
  },
  "RU000A101ZH4": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-11-27T08:03:52Z",
   "issue_ratings": [
    {
     "agency": "АКРА",
@@ -11295,7 +11295,7 @@
   "coupon_kind": "float"
  },
  "RU000A101XN7": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-11-27T08:03:52Z",
   "issue_ratings": [
    {
     "agency": "Эксперт РА",
@@ -11340,7 +11340,7 @@
   "coupon_kind": "fix"
  },
  "RU000A1021F5": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-11-27T08:03:52Z",
   "issue_ratings": [],
   "issuer_ratings": [
    {
@@ -11372,7 +11372,7 @@
   "coupon_kind": "float"
  },
  "RU000A101Y18": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-11-27T08:03:52Z",
   "issue_ratings": [
    {
     "agency": "АКРА",
@@ -11429,7 +11429,7 @@
   "coupon_kind": "fix"
  },
  "RU000A1024L7": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-11-27T08:03:52Z",
   "issue_ratings": [
    {
     "agency": "АКРА",
@@ -11474,7 +11474,7 @@
   "coupon_kind": "fix"
  },
  "RU000A1022E6": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-11-27T08:03:52Z",
   "issue_ratings": [
    {
     "agency": "АКРА",
@@ -11519,7 +11519,7 @@
   "coupon_kind": "fix"
  },
  "RU000A102556": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-11-27T08:03:52Z",
   "issue_ratings": [],
   "issuer_ratings": [
    {
@@ -11539,7 +11539,7 @@
   "coupon_kind": "fix"
  },
  "RU000A102564": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-11-27T08:03:52Z",
   "issue_ratings": [
    {
     "agency": "АКРА",
@@ -11596,7 +11596,7 @@
   "coupon_kind": "float"
  },
  "RU000A1023K1": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-11-27T08:03:52Z",
   "issue_ratings": [
    {
     "agency": "АКРА",
@@ -11641,7 +11641,7 @@
   "coupon_kind": "float"
  },
  "RU000A102952": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-11-27T08:03:52Z",
   "issue_ratings": [
    {
     "agency": "Эксперт РА",
@@ -11661,7 +11661,7 @@
   "coupon_kind": "fix"
  },
  "RU000A102A15": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-11-27T08:03:52Z",
   "issue_ratings": [
    {
     "agency": "Эксперт РА",
@@ -11706,7 +11706,7 @@
   "coupon_kind": "fix"
  },
  "RU000A102986": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-11-27T08:03:52Z",
   "issue_ratings": [
    {
     "agency": "Эксперт РА",
@@ -11733,7 +11733,7 @@
   "coupon_kind": "float"
  },
  "RU000A1028T1": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-11-27T08:03:52Z",
   "issue_ratings": [
    {
     "agency": "АКРА",
@@ -11778,7 +11778,7 @@
   "coupon_kind": "fix"
  },
  "RU000A102879": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-11-27T08:03:52Z",
   "issue_ratings": [],
   "issuer_ratings": [
    {
@@ -11822,7 +11822,7 @@
   "coupon_kind": "float"
  },
  "RU000A102887": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-11-27T08:03:52Z",
   "issue_ratings": [],
   "issuer_ratings": [
    {
@@ -11866,7 +11866,7 @@
   "coupon_kind": "float"
  },
  "RU000A1028U9": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-11-27T08:03:52Z",
   "issue_ratings": [
    {
     "agency": "АКРА",
@@ -11923,7 +11923,7 @@
   "coupon_kind": "float"
  },
  "RU000A102CT6": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-11-27T08:03:52Z",
   "issue_ratings": [
    {
     "agency": "АКРА",
@@ -11968,7 +11968,7 @@
   "coupon_kind": "fix"
  },
  "RU000A102BK7": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-11-27T08:03:52Z",
   "issue_ratings": [
    {
     "agency": "Эксперт РА",
@@ -12052,7 +12052,7 @@
   "coupon_kind": "fix"
  },
  "RU000A102AP8": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-11-27T08:03:52Z",
   "issue_ratings": [
    {
     "agency": "АКРА",

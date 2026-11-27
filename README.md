@@ -109,6 +109,12 @@
      `data/history/bonds-YYYY-MM-DD.json` (хранятся 180 дней) и обновлённый кэш.
 - Если данные не изменились (выходные/праздники) — коммит не создаётся, Pages
   просто перепубликует текущую версию.
+- **TLS-сертификаты MOEX.** С апреля 2026 сертификаты `*.moex.com` выпущены
+  НУЦ Минцифры (Russian Trusted Root CA), которого нет в хранилище доверия
+  GitHub-раннера. Поэтому workflow перед сбором данных ставит корневой и
+  промежуточный сертификаты из папки `certs/` (шаг «Trust Russian Trusted
+  Root CA (MOEX TLS)» с `update-ca-certificates`) и делает контрольный запрос
+  к ISS. Детали и отпечатки — в `certs/README.md`.
 
 ## Структура репозитория
 
@@ -119,6 +125,7 @@
 │   ├── ratings_cache.json         # кэш рейтингов и флагов КИ
 │   └── history/bonds-YYYY-MM-DD.json  # дневные слепки (180 дней)
 ├── scripts/fetch_bonds.py         # пайплайн сбора данных
+├── certs/                         # корень и Sub CA Минцифры (TLS MOEX), README с отпечатками
 └── .github/workflows/update.yml   # ежедневное обновление + деплой Pages
 ```
 
@@ -132,6 +139,11 @@ python3 -m http.server 8000               # открыть http://localhost:8000
 Параметры: `--rotation N` (сколько рейтингов обновлять за раз), `--limit N`
 (тест на первых N бумагах), `--min-ordinal` (порог рейтинга: 100=ruAAA,
 75=ruA, 70=ruA−), `--include-unrated` (добавить бумаги без рейтинга), `--threads`.
+
+Если скрипт падает с `SSL: CERTIFICATE_VERIFY_FAILED ... self-signed
+certificate in certificate chain` — в системе нет корня Минцифры (см.
+`certs/README.md`): установите его в системное хранилище или соберите бандл
+и запустите с переменной `SSL_CERT_FILE`.
 
 ## Отказ от ответственности
 

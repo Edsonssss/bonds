@@ -1,0 +1,80 @@
+name: Update bond data & deploy
+
+on:
+  schedule:
+    # Ежедневно в 16:30 UTC = 19:30 МСК, сразу после закрытия основной сессии Мосбиржи.
+    # В выходные данные не меняются — коммит делается только при фактических изменениях.
+    - cron: '30 16 * * *'
+  workflow_dispatch: {}   # возможность запустить вручную из вкладки Actions
+
+permissions:
+  contents: write        # коммит обновлённых данных
+  pages: write           # публикация GitHub Pages
+  id-token: write        # OIDC для deploy-pages
+
+concurrency:
+  group: pages-deploy
+  cancel-in-progress: false
+
+jobs:
+  update-data:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Trust Russian Trusted Root CA (MOEX TLS)
+        # С 2026-04 сертификаты *.moex.com выпущены НУЦ Минцифры
+        # (Russian Trusted Sub CA -> Russian Trusted Root CA). На раннере
+        # GitHub Actions этого корня в системном хранилище нет, поэтому
+        # urllib падает с "self-signed certificate in certificate chain".
+        # Устанавливаем корень и промежуточный сертификат (файлы в certs/,
+        # отпечатки см. certs/README.md) и проверяем TLS до запуска пайплайна.
+        run: |
+          sudo cp certs/russian_trusted_root_ca.crt certs/russian_trusted_sub_ca.crt \
+            /usr/local/share/ca-certificates/
+          sudo update-ca-certificates
+          python -c "import urllib.request; urllib.request.urlopen('https://iss.moex.com/iss/index.json?iss.meta=off', timeout=20); print('TLS to iss.moex.com: OK')"
+
+      - name: Fetch MOEX data
+        run: python scripts/fetch_bonds.py
+
+      - name: Commit data (only if changed)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/
+          if git diff --cached --quiet; then
+            echo "Данные не изменились — коммит не нужен"
+          else
+            git commit -m "data: обновление $(date -u +'%Y-%m-%d %H:%M UTC')"
+            git push
+          fi
+
+  deploy-pages:
+    needs: update-data
+    if: ${{ always() && needs.update-data.result == 'success' }}
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: '.'
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

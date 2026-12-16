@@ -55185,7 +55185,7 @@
   "qualified_only": false
  },
  "RU000A10BWW4": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-12-16T07:44:47Z",
   "issue_ratings": [],
   "issuer_ratings": [
    {
@@ -55402,7 +55402,7 @@
   "qualified_only": false
  },
  "RU000A10BWZ7": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-12-16T07:44:47Z",
   "issue_ratings": [],
   "issuer_ratings": [
    {
@@ -55558,7 +55558,7 @@
   "qualified_only": false
  },
  "RU000A10BX79": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-12-16T07:44:47Z",
   "issue_ratings": [],
   "issuer_ratings": [
    {
@@ -55651,7 +55651,7 @@
   "qualified_only": false
  },
  "RU000A10BXC4": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-12-16T07:44:47Z",
   "issue_ratings": [],
   "issuer_ratings": [
    {
@@ -55775,7 +55775,7 @@
   "qualified_only": false
  },
  "RU000A10BXB6": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-12-16T07:44:47Z",
   "issue_ratings": [],
   "issuer_ratings": [
    {
@@ -55930,7 +55930,7 @@
   "qualified_only": false
  },
  "RU000A10BXG5": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-12-16T07:44:47Z",
   "issue_ratings": [],
   "issuer_ratings": [
    {
@@ -56227,15 +56227,9 @@
   "coupon_kind": "fix"
  },
  "RU000A10BXN1": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-12-16T07:44:47Z",
   "issue_ratings": [],
   "issuer_ratings": [
-   {
-    "agency": "НРА",
-    "level": "AAA.esg",
-    "date": "2025-12-04",
-    "book": "Шкала ESG рейтинга"
-   },
    {
     "agency": "НКР",
     "level": "ESG-AAA",
@@ -56271,6 +56265,12 @@
     "level": "AAA.ru",
     "date": "2026-10-12",
     "book": "Национальная шкала для РФ"
+   },
+   {
+    "agency": "НРА",
+    "level": "AAA.esg",
+    "date": "2026-12-14",
+    "book": "Шкала ESG рейтинга"
    }
   ],
   "qualified_only": false,
@@ -56530,7 +56530,7 @@
   "qualified_only": false
  },
  "RU000A10BZT3": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-12-16T07:44:47Z",
   "issue_ratings": [
    {
     "agency": "Эксперт РА",
@@ -56557,7 +56557,7 @@
   "coupon_kind": "fix"
  },
  "RU000A10BZQ9": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-12-16T07:44:47Z",
   "issue_ratings": [
    {
     "agency": "АКРА",
@@ -56903,7 +56903,7 @@
   "qualified_only": false
  },
  "RU000A10C1V5": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-12-16T07:44:47Z",
   "issue_ratings": [
    {
     "agency": "АКРА",
@@ -56923,7 +56923,7 @@
   "coupon_kind": "float"
  },
  "RU000A10C1U7": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-12-16T07:44:47Z",
   "issue_ratings": [
    {
     "agency": "АКРА",
@@ -56936,14 +56936,561 @@
   "qualified_only": false
  },
  "RU000A10C1P7": {
-  "ts": "2026-11-26T09:18:19Z",
-  "issue_ratings": [],
+  "ts": "2026-12-16T07:44:47Z",
+  "issue_ratings": [
+   {
+    "agency": null,
+    "level": null,
+    "date": "",
+    "book": null
+   },
+   {
+    "agency": null,
+    "level": null,
+    "date": "",
+    "book": null
+   },
+   {
+    "agency": null,
+    "level": null,
+    "date": "",
+    "book": null
+   },
+   {
+    "agency": null,
+    "level": null,
+    "date": "",
+    "book": null
+   },
+   {
+    "agency": null,
+    "level": null,
+    "date": "",
+    "book": null
+   },
+   {
+    "agency": null,
+    "level": null,
+    "date": "",
+    "book": null
+   },
+   {
+    "agency": null,
+    "level": null,
+    "date": "",
+    "book": null
+   },
+   {
+    "agency": null,
+    "level": null,
+    "date": "",
+    "book": null
+   },
+   {
+    "agency": null,
+    "level": null,
+    "date": "",
+    "book": null
+   },
+   {
+    "agency": null,
+    "level": null,
+    "date": "",
+    "book": null
+   },
+   {
+    "agency": null,
+    "level": null,
+    "date": "",
+    "book": null
+   },
+   {
+    "agency": null,
+    "level": null,
+    "date": "",
+    "book": null
+   },
+   {
+    "agency": null,
+    "level": null,
+    "date": "",
+    "book": null
+   },
+   {
+    "agency": null,
+    "level": null,
+    "date": "",
+    "book": null
+   },
+   {
+    "agency": null,
+    "level": null,
+    "date": "",
+    "book": null
+   },
+   {
+    "agency": null,
+    "level": null,
+    "date": "",
+    "book": null
+   },
+   {
+    "agency": null,
+    "level": null,
+    "date": "",
+    "book": null
+   },
+   {
+    "agency": null,
+    "level": null,
+    "date": "",
+    "book": null
+   },
+   {
+    "agency": null,
+    "level": null,
+    "date": "",
+    "book": null
+   },
+   {
+    "agency": null,
+    "level": null,
+    "date": "",
+    "book": null
+   },
+   {
+    "agency": null,
+    "level": null,
+    "date": "",
+    "book": null
+   },
+   {
+    "agency": null,
+    "level": null,
+    "date": "",
+    "book": null
+   },
+   {
+    "agency": null,
+    "level": null,
+    "date": "",
+    "book": null
+   },
+   {
+    "agency": null,
+    "level": null,
+    "date": "",
+    "book": null
+   },
+   {
+    "agency": null,
+    "level": null,
+    "date": "",
+    "book": null
+   },
+   {
+    "agency": null,
+    "level": null,
+    "date": "",
+    "book": null
+   },
+   {
+    "agency": null,
+    "level": null,
+    "date": "",
+    "book": null
+   },
+   {
+    "agency": null,
+    "level": null,
+    "date": "",
+    "book": null
+   },
+   {
+    "agency": null,
+    "level": null,
+    "date": "",
+    "book": null
+   },
+   {
+    "agency": null,
+    "level": null,
+    "date": "",
+    "book": null
+   },
+   {
+    "agency": null,
+    "level": null,
+    "date": "",
+    "book": null
+   },
+   {
+    "agency": null,
+    "level": null,
+    "date": "",
+    "book": null
+   },
+   {
+    "agency": null,
+    "level": null,
+    "date": "",
+    "book": null
+   },
+   {
+    "agency": null,
+    "level": null,
+    "date": "",
+    "book": null
+   },
+   {
+    "agency": null,
+    "level": null,
+    "date": "",
+    "book": null
+   },
+   {
+    "agency": null,
+    "level": null,
+    "date": "",
+    "book": null
+   },
+   {
+    "agency": null,
+    "level": null,
+    "date": "",
+    "book": null
+   },
+   {
+    "agency": null,
+    "level": null,
+    "date": "",
+    "book": null
+   },
+   {
+    "agency": null,
+    "level": null,
+    "date": "",
+    "book": null
+   },
+   {
+    "agency": null,
+    "level": null,
+    "date": "",
+    "book": null
+   },
+   {
+    "agency": null,
+    "level": null,
+    "date": "",
+    "book": null
+   },
+   {
+    "agency": null,
+    "level": null,
+    "date": "",
+    "book": null
+   },
+   {
+    "agency": null,
+    "level": null,
+    "date": "",
+    "book": null
+   },
+   {
+    "agency": null,
+    "level": null,
+    "date": "",
+    "book": null
+   },
+   {
+    "agency": null,
+    "level": null,
+    "date": "",
+    "book": null
+   },
+   {
+    "agency": null,
+    "level": null,
+    "date": "",
+    "book": null
+   },
+   {
+    "agency": null,
+    "level": null,
+    "date": "",
+    "book": null
+   },
+   {
+    "agency": null,
+    "level": null,
+    "date": "",
+    "book": null
+   },
+   {
+    "agency": null,
+    "level": null,
+    "date": "",
+    "book": null
+   },
+   {
+    "agency": null,
+    "level": null,
+    "date": "",
+    "book": null
+   },
+   {
+    "agency": null,
+    "level": null,
+    "date": "",
+    "book": null
+   },
+   {
+    "agency": null,
+    "level": null,
+    "date": "",
+    "book": null
+   },
+   {
+    "agency": null,
+    "level": null,
+    "date": "",
+    "book": null
+   },
+   {
+    "agency": null,
+    "level": null,
+    "date": "",
+    "book": null
+   },
+   {
+    "agency": null,
+    "level": null,
+    "date": "",
+    "book": null
+   },
+   {
+    "agency": null,
+    "level": null,
+    "date": "",
+    "book": null
+   },
+   {
+    "agency": null,
+    "level": null,
+    "date": "",
+    "book": null
+   },
+   {
+    "agency": null,
+    "level": null,
+    "date": "",
+    "book": null
+   },
+   {
+    "agency": null,
+    "level": null,
+    "date": "",
+    "book": null
+   },
+   {
+    "agency": null,
+    "level": null,
+    "date": "",
+    "book": null
+   },
+   {
+    "agency": null,
+    "level": null,
+    "date": "",
+    "book": null
+   },
+   {
+    "agency": null,
+    "level": null,
+    "date": "",
+    "book": null
+   },
+   {
+    "agency": null,
+    "level": null,
+    "date": "",
+    "book": null
+   },
+   {
+    "agency": null,
+    "level": null,
+    "date": "",
+    "book": null
+   },
+   {
+    "agency": null,
+    "level": null,
+    "date": "",
+    "book": null
+   },
+   {
+    "agency": null,
+    "level": null,
+    "date": "",
+    "book": null
+   },
+   {
+    "agency": null,
+    "level": null,
+    "date": "",
+    "book": null
+   },
+   {
+    "agency": null,
+    "level": null,
+    "date": "",
+    "book": null
+   },
+   {
+    "agency": null,
+    "level": null,
+    "date": "",
+    "book": null
+   },
+   {
+    "agency": null,
+    "level": null,
+    "date": "",
+    "book": null
+   },
+   {
+    "agency": null,
+    "level": null,
+    "date": "",
+    "book": null
+   },
+   {
+    "agency": null,
+    "level": null,
+    "date": "",
+    "book": null
+   },
+   {
+    "agency": null,
+    "level": null,
+    "date": "",
+    "book": null
+   },
+   {
+    "agency": null,
+    "level": null,
+    "date": "",
+    "book": null
+   },
+   {
+    "agency": null,
+    "level": null,
+    "date": "",
+    "book": null
+   },
+   {
+    "agency": null,
+    "level": null,
+    "date": "",
+    "book": null
+   },
+   {
+    "agency": null,
+    "level": null,
+    "date": "",
+    "book": null
+   },
+   {
+    "agency": null,
+    "level": null,
+    "date": "",
+    "book": null
+   },
+   {
+    "agency": null,
+    "level": null,
+    "date": "",
+    "book": null
+   },
+   {
+    "agency": null,
+    "level": null,
+    "date": "",
+    "book": null
+   },
+   {
+    "agency": null,
+    "level": null,
+    "date": "",
+    "book": null
+   },
+   {
+    "agency": null,
+    "level": null,
+    "date": "",
+    "book": null
+   },
+   {
+    "agency": null,
+    "level": null,
+    "date": "",
+    "book": null
+   },
+   {
+    "agency": null,
+    "level": null,
+    "date": "",
+    "book": null
+   },
+   {
+    "agency": null,
+    "level": null,
+    "date": "",
+    "book": null
+   },
+   {
+    "agency": null,
+    "level": null,
+    "date": "",
+    "book": null
+   },
+   {
+    "agency": null,
+    "level": null,
+    "date": "",
+    "book": null
+   },
+   {
+    "agency": null,
+    "level": null,
+    "date": "",
+    "book": null
+   },
+   {
+    "agency": null,
+    "level": null,
+    "date": "",
+    "book": null
+   },
+   {
+    "agency": null,
+    "level": null,
+    "date": "",
+    "book": null
+   },
+   {
+    "agency": null,
+    "level": null,
+    "date": "",
+    "book": null
+   }
+  ],
   "issuer_ratings": [],
   "qualified_only": false,
   "coupon_kind": "float"
  },
  "RU000A10C287": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-12-16T07:44:47Z",
   "issue_ratings": [],
   "issuer_ratings": [
    {
@@ -56992,7 +57539,7 @@
   "qualified_only": false
  },
  "RU000A10C2E9": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-12-16T07:44:47Z",
   "issue_ratings": [],
   "issuer_ratings": [],
   "qualified_only": false,
@@ -57019,7 +57566,7 @@
   "coupon_kind": "float"
  },
  "RU000A10C3B3": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-12-16T07:44:47Z",
   "issue_ratings": [],
   "issuer_ratings": [
    {
@@ -57039,7 +57586,7 @@
   "coupon_kind": "fix"
  },
  "RU000A10C3F4": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-12-16T07:44:47Z",
   "issue_ratings": [
    {
     "agency": "Эксперт РА",
@@ -57059,7 +57606,7 @@
   "coupon_kind": "fix"
  },
  "RU000A10C2N0": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-12-16T07:44:47Z",
   "issue_ratings": [],
   "issuer_ratings": [
    {
@@ -57091,7 +57638,7 @@
   "coupon_kind": "fix"
  },
  "RU000A10C329": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-12-16T07:44:47Z",
   "issue_ratings": [],
   "issuer_ratings": [
    {
@@ -57122,7 +57669,7 @@
   "qualified_only": false
  },
  "RU000A10C2L4": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-12-16T07:44:47Z",
   "issue_ratings": [
    {
     "agency": "АКРА",
@@ -57167,19 +57714,19 @@
   "coupon_kind": "fix"
  },
  "RU000A10C2J8": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-12-16T07:44:47Z",
   "issue_ratings": [
+   {
+    "agency": "АКРА",
+    "level": "AAA(RU)",
+    "date": "2026-12-02",
+    "book": "Национальная шкала кредитных рейтингов для Российской Федерации"
+   },
    {
     "agency": "НКР",
     "level": "AAA.ru",
     "date": "2026-01-19",
     "book": "Национальная шкала для РФ"
-   },
-   {
-    "agency": "АКРА",
-    "level": "AAA(RU)",
-    "date": "2025-12-09",
-    "book": "Национальная шкала кредитных рейтингов для Российской Федерации"
    },
    {
     "agency": "Эксперт РА",
@@ -57192,8 +57739,14 @@
    {
     "agency": "АКРА",
     "level": "aaa(ru)",
-    "date": "2025-12-09",
+    "date": "2026-12-02",
     "book": "Оценка собственной кредитоспособности национальная шкала (АКРА)"
+   },
+   {
+    "agency": "АКРА",
+    "level": "AAA(RU)",
+    "date": "2026-12-02",
+    "book": "Национальная шкала кредитных рейтингов для Российской Федерации"
    },
    {
     "agency": "НКР",
@@ -57220,12 +57773,6 @@
     "book": "Оценка собственной кредитоспособности национальная шкала, россия (Эксперт РА)"
    },
    {
-    "agency": "АКРА",
-    "level": "AAA(RU)",
-    "date": "2025-12-09",
-    "book": "Национальная шкала кредитных рейтингов для Российской Федерации"
-   },
-   {
     "agency": "Эксперт РА",
     "level": "ESG-AA",
     "date": "2026-04-22",
@@ -57236,7 +57783,7 @@
   "coupon_kind": "fix"
  },
  "RU000A10C3N8": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-12-16T07:44:47Z",
   "issue_ratings": [],
   "issuer_ratings": [
    {
@@ -57256,7 +57803,7 @@
   "coupon_kind": "fix"
  },
  "RU000A10C3P3": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-12-16T07:44:47Z",
   "issue_ratings": [],
   "issuer_ratings": [
    {
@@ -57276,7 +57823,7 @@
   "coupon_kind": "fix"
  },
  "RU000A10C4E5": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-12-16T07:44:47Z",
   "issue_ratings": [],
   "issuer_ratings": [
    {
@@ -57319,7 +57866,7 @@
   "qualified_only": false
  },
  "RU000A10C4G0": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-12-16T07:44:47Z",
   "issue_ratings": [],
   "issuer_ratings": [
    {
@@ -57362,7 +57909,7 @@
   "qualified_only": false
  },
  "RU000A10C4P1": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-12-16T07:44:47Z",
   "issue_ratings": [],
   "issuer_ratings": [
    {
@@ -57405,7 +57952,7 @@
   "qualified_only": false
  },
  "RU000A10C4F2": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-12-16T07:44:47Z",
   "issue_ratings": [],
   "issuer_ratings": [
    {
@@ -57448,7 +57995,7 @@
   "qualified_only": false
  },
  "RU000A10C428": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-12-16T07:44:47Z",
   "issue_ratings": [],
   "issuer_ratings": [
    {
@@ -57491,7 +58038,7 @@
   "qualified_only": false
  },
  "RU000A10C4N6": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-12-16T07:44:47Z",
   "issue_ratings": [],
   "issuer_ratings": [
    {
@@ -57534,7 +58081,7 @@
   "qualified_only": false
  },
  "RU000A10C4J4": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-12-16T07:44:47Z",
   "issue_ratings": [],
   "issuer_ratings": [
    {
@@ -57577,7 +58124,7 @@
   "qualified_only": false
  },
  "RU000A10C4H8": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-12-16T07:44:47Z",
   "issue_ratings": [],
   "issuer_ratings": [
    {
@@ -57620,14 +58167,14 @@
   "qualified_only": false
  },
  "RU000A10C5B8": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-12-16T07:44:47Z",
   "issue_ratings": [],
   "issuer_ratings": [],
   "qualified_only": false,
   "coupon_kind": "fix"
  },
  "RU000A10C5P8": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-12-16T07:44:47Z",
   "issue_ratings": [],
   "issuer_ratings": [
    {
@@ -57647,7 +58194,7 @@
   "coupon_kind": "fix"
  },
  "RU000A10C5J1": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-12-16T07:44:47Z",
   "issue_ratings": [
    {
     "agency": "Эксперт РА",
@@ -57667,7 +58214,7 @@
   "qualified_only": false
  },
  "RU000A10C5T0": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-12-16T07:44:47Z",
   "issue_ratings": [
    {
     "agency": "НКР",
@@ -57706,7 +58253,7 @@
   "coupon_kind": "fix"
  },
  "RU000A10C5U8": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-12-16T07:44:47Z",
   "issue_ratings": [
    {
     "agency": "НКР",
@@ -57745,7 +58292,7 @@
   "coupon_kind": "fix"
  },
  "RU000A10C5K9": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-12-16T07:44:47Z",
   "issue_ratings": [
    {
     "agency": "Эксперт РА",
@@ -57801,7 +58348,7 @@
   "qualified_only": false
  },
  "RU000A10C5Y0": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-12-16T07:44:47Z",
   "issue_ratings": [
    {
     "agency": "НКР",
@@ -57834,7 +58381,7 @@
   "coupon_kind": "fix"
  },
  "RU000A10C5L7": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-12-16T07:44:47Z",
   "issue_ratings": [
    {
     "agency": "Эксперт РА",
@@ -57885,7 +58432,7 @@
   "coupon_kind": "fix"
  },
  "RU000A10C6C4": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-12-16T07:44:47Z",
   "issue_ratings": [
    {
     "agency": "АКРА",
@@ -57911,7 +58458,7 @@
   "qualified_only": false
  },
  "RU000A10C626": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-12-16T07:44:47Z",
   "issue_ratings": [],
   "issuer_ratings": [
    {
@@ -57930,7 +58477,7 @@
   "qualified_only": false
  },
  "RU000A10C618": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-12-16T07:44:47Z",
   "issue_ratings": [
    {
     "agency": "АКРА",
@@ -57941,12 +58488,6 @@
   ],
   "issuer_ratings": [
    {
-    "agency": "Эксперт РА",
-    "level": "ruAAA",
-    "date": "2025-12-16",
-    "book": "Национальная российская рейтинговая шкала"
-   },
-   {
     "agency": "АКРА",
     "level": "AA+(RU)",
     "date": "2026-05-22",
@@ -57954,8 +58495,8 @@
    },
    {
     "agency": "Эксперт РА",
-    "level": "ruAAA",
-    "date": "2025-12-16",
+    "level": "ruAA+",
+    "date": "2026-12-10",
     "book": "Оценка собственной кредитоспособности национальная шкала, россия (Эксперт РА)"
    },
    {
@@ -57963,13 +58504,19 @@
     "level": "aa+(ru)",
     "date": "2026-05-22",
     "book": "Оценка собственной кредитоспособности национальная шкала (АКРА)"
+   },
+   {
+    "agency": "Эксперт РА",
+    "level": "ruAA+",
+    "date": "2026-12-10",
+    "book": "Национальная российская рейтинговая шкала"
    }
   ],
   "qualified_only": false,
   "coupon_kind": "fix"
  },
  "RU000A10C6M3": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-12-16T07:44:47Z",
   "issue_ratings": [
    {
     "agency": "АКРА",
@@ -57983,15 +58530,9 @@
   "coupon_kind": "fix"
  },
  "RU000A10C667": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-12-16T07:44:47Z",
   "issue_ratings": [],
   "issuer_ratings": [
-   {
-    "agency": "НРА",
-    "level": "AAA.esg",
-    "date": "2025-12-04",
-    "book": "Шкала ESG рейтинга"
-   },
    {
     "agency": "НКР",
     "level": "ESG-AAA",
@@ -58027,21 +58568,21 @@
     "level": "AAA.ru",
     "date": "2026-10-12",
     "book": "Национальная шкала для РФ"
+   },
+   {
+    "agency": "НРА",
+    "level": "AAA.esg",
+    "date": "2026-12-14",
+    "book": "Шкала ESG рейтинга"
    }
   ],
   "qualified_only": false,
   "coupon_kind": "fix"
  },
  "RU000A10C6Q4": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-12-16T07:44:47Z",
   "issue_ratings": [],
   "issuer_ratings": [
-   {
-    "agency": "НРА",
-    "level": "AAA.esg",
-    "date": "2025-12-04",
-    "book": "Шкала ESG рейтинга"
-   },
    {
     "agency": "НКР",
     "level": "ESG-AAA",
@@ -58077,13 +58618,19 @@
     "level": "AAA.ru",
     "date": "2026-10-12",
     "book": "Национальная шкала для РФ"
+   },
+   {
+    "agency": "НРА",
+    "level": "AAA.esg",
+    "date": "2026-12-14",
+    "book": "Шкала ESG рейтинга"
    }
   ],
   "qualified_only": false,
   "coupon_kind": "fix"
  },
  "RU000A10C6L5": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-12-16T07:44:47Z",
   "issue_ratings": [
    {
     "agency": "Эксперт РА",
@@ -58122,7 +58669,7 @@
   "coupon_kind": "fix"
  },
  "RU000A10C6P6": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-12-16T07:44:47Z",
   "issue_ratings": [],
   "issuer_ratings": [
    {
@@ -58139,22 +58686,22 @@
    },
    {
     "agency": "Эксперт РА",
-    "level": "ruA+",
-    "date": "2025-12-10",
-    "book": "Оценка собственной кредитоспособности национальная шкала, россия (Эксперт РА)"
+    "level": "ruAA+",
+    "date": "2026-12-02",
+    "book": "Национальная российская рейтинговая шкала"
    },
    {
     "agency": "Эксперт РА",
-    "level": "ruAA",
-    "date": "2025-12-10",
-    "book": "Национальная российская рейтинговая шкала"
+    "level": "ruA+",
+    "date": "2026-12-02",
+    "book": "Оценка собственной кредитоспособности национальная шкала, россия (Эксперт РА)"
    }
   ],
   "qualified_only": false,
   "coupon_kind": "fix"
  },
  "RU000A10C634": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-12-16T07:44:47Z",
   "issue_ratings": [
    {
     "agency": "НКР",
@@ -58168,7 +58715,7 @@
   "coupon_kind": "fix"
  },
  "RU000A10C6S0": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-12-16T07:44:47Z",
   "issue_ratings": [
    {
     "agency": "АКРА",
@@ -58224,7 +58771,7 @@
   "qualified_only": false
  },
  "RU000A10C6Y8": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-12-16T07:44:47Z",
   "issue_ratings": [
    {
     "agency": "АКРА",
@@ -58274,7 +58821,7 @@
   "qualified_only": false
  },
  "RU000A10C6Z5": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-12-16T07:44:47Z",
   "issue_ratings": [
    {
     "agency": "АКРА",
@@ -58325,19 +58872,19 @@
   "coupon_kind": "fix"
  },
  "RU000A10C6F7": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-12-16T07:44:47Z",
   "issue_ratings": [
-   {
-    "agency": "Эксперт РА",
-    "level": "ruAA-",
-    "date": "2025-12-11",
-    "book": "Национальная российская рейтинговая шкала"
-   },
    {
     "agency": "АКРА",
     "level": "AA-(RU)",
     "date": "2026-03-17",
     "book": "Национальная шкала кредитных рейтингов для Российской Федерации"
+   },
+   {
+    "agency": "Эксперт РА",
+    "level": "ruAA-",
+    "date": "2026-12-09",
+    "book": "Национальная российская рейтинговая шкала"
    }
   ],
   "issuer_ratings": [
@@ -58350,7 +58897,7 @@
    {
     "agency": "Эксперт РА",
     "level": "ruAA-",
-    "date": "2025-12-11",
+    "date": "2026-12-07",
     "book": "Национальная российская рейтинговая шкала"
    },
    {
@@ -58362,7 +58909,7 @@
    {
     "agency": "Эксперт РА",
     "level": "ruBBB+",
-    "date": "2025-12-11",
+    "date": "2026-12-07",
     "book": "Оценка собственной кредитоспособности национальная шкала, россия (Эксперт РА)"
    },
    {
@@ -58376,7 +58923,7 @@
   "coupon_kind": "fix"
  },
  "RU000A10C6W2": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-12-16T07:44:47Z",
   "issue_ratings": [],
   "issuer_ratings": [
    {
@@ -58408,7 +58955,7 @@
   "coupon_kind": "fix"
  },
  "RU000A10C7C2": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-12-16T07:44:47Z",
   "issue_ratings": [],
   "issuer_ratings": [
    {
@@ -58428,14 +58975,14 @@
   "coupon_kind": "fix"
  },
  "RU000A10C758": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-12-16T07:44:47Z",
   "issue_ratings": [],
   "issuer_ratings": [],
   "qualified_only": false,
   "coupon_kind": "fix"
  },
  "RU000A10C741": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-12-16T07:44:47Z",
   "issue_ratings": [],
   "issuer_ratings": [
    {
@@ -58473,7 +59020,7 @@
   "coupon_kind": "fix"
  },
  "RU000A10C725": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-12-16T07:44:47Z",
   "issue_ratings": [
    {
     "agency": "НКР",
@@ -58529,14 +59076,14 @@
   "qualified_only": false
  },
  "RU000A10C873": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-12-16T07:44:47Z",
   "issue_ratings": [],
   "issuer_ratings": [],
   "qualified_only": false,
   "coupon_kind": "fix"
  },
  "RU000A10C857": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-12-16T07:44:47Z",
   "issue_ratings": [],
   "issuer_ratings": [
    {
@@ -58585,7 +59132,7 @@
   "qualified_only": false
  },
  "RU000A10C7E8": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-12-16T07:44:47Z",
   "issue_ratings": [],
   "issuer_ratings": [
    {
@@ -58617,7 +59164,7 @@
   "coupon_kind": "fix"
  },
  "RU000A10C840": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-12-16T07:44:47Z",
   "issue_ratings": [],
   "issuer_ratings": [
    {
@@ -58666,7 +59213,7 @@
   "qualified_only": false
  },
  "RU000A10C8F3": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-12-16T07:44:47Z",
   "issue_ratings": [
    {
     "agency": "АКРА",
@@ -58711,7 +59258,7 @@
   "coupon_kind": "fix"
  },
  "RU000A10C949": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-12-16T07:44:47Z",
   "issue_ratings": [
    {
     "agency": "АКРА",
@@ -58725,7 +59272,7 @@
   "coupon_kind": "fix"
  },
  "RU000A10C956": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-12-16T07:44:47Z",
   "issue_ratings": [],
   "issuer_ratings": [
    {
@@ -58812,14 +59359,14 @@
   "qualified_only": false
  },
  "RU000A10C8J5": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-12-16T07:44:47Z",
   "issue_ratings": [],
   "issuer_ratings": [],
   "qualified_only": false,
   "coupon_kind": "fix"
  },
  "RU000A10C972": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-12-16T07:44:47Z",
   "issue_ratings": [],
   "issuer_ratings": [
    {
@@ -58850,7 +59397,7 @@
   "qualified_only": false
  },
  "RU000A10C980": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-12-16T07:44:47Z",
   "issue_ratings": [],
   "issuer_ratings": [
    {
@@ -58881,7 +59428,7 @@
   "qualified_only": false
  },
  "RU000A10C998": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-12-16T07:44:47Z",
   "issue_ratings": [],
   "issuer_ratings": [
    {
@@ -58912,7 +59459,7 @@
   "qualified_only": false
  },
  "RU000A10C8C0": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-12-16T07:44:47Z",
   "issue_ratings": [
    {
     "agency": "АКРА",
@@ -58936,21 +59483,21 @@
    },
    {
     "agency": "Эксперт РА",
-    "level": "ruA",
-    "date": "2026-06-30",
+    "level": "Отозван",
+    "date": "2026-12-11",
     "book": "Оценка собственной кредитоспособности национальная шкала, россия (Эксперт РА)"
+   },
+   {
+    "agency": "Эксперт РА",
+    "level": "Отозван",
+    "date": "2026-12-11",
+    "book": "Национальная российская рейтинговая шкала"
    },
    {
     "agency": "АКРА",
     "level": "AAA(RU)",
     "date": "2026-06-23",
     "book": "Национальная шкала кредитных рейтингов для Российской Федерации"
-   },
-   {
-    "agency": "Эксперт РА",
-    "level": "ruAAA",
-    "date": "2026-06-30",
-    "book": "Национальная российская рейтинговая шкала"
    },
    {
     "agency": "НКР",
@@ -58969,7 +59516,7 @@
   "coupon_kind": "fix"
  },
  "RU000A10C9B0": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-12-16T07:44:47Z",
   "issue_ratings": [],
   "issuer_ratings": [
    {
@@ -59000,7 +59547,7 @@
   "qualified_only": false
  },
  "RU000A10C9A2": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-12-16T07:44:47Z",
   "issue_ratings": [],
   "issuer_ratings": [
    {
@@ -59031,7 +59578,7 @@
   "qualified_only": false
  },
  "RU000A10C8T4": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-12-16T07:44:47Z",
   "issue_ratings": [
    {
     "agency": "АКРА",
@@ -59082,7 +59629,7 @@
   "coupon_kind": "fix"
  },
  "RU000A10C9C8": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-12-16T07:44:47Z",
   "issue_ratings": [],
   "issuer_ratings": [
    {
@@ -59113,7 +59660,7 @@
   "qualified_only": false
  },
  "RU000A10C9F1": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-12-16T07:44:47Z",
   "issue_ratings": [],
   "issuer_ratings": [
    {
@@ -59144,7 +59691,7 @@
   "qualified_only": false
  },
  "RU000A10C9E4": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-12-16T07:44:47Z",
   "issue_ratings": [],
   "issuer_ratings": [
    {
@@ -59175,7 +59722,7 @@
   "qualified_only": false
  },
  "RU000A10C9Z9": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-12-16T07:44:47Z",
   "issue_ratings": [],
   "issuer_ratings": [
    {
@@ -59195,7 +59742,7 @@
   "coupon_kind": "fix"
  },
  "RU000A10C9D6": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-12-16T07:44:47Z",
   "issue_ratings": [],
   "issuer_ratings": [
    {
@@ -59226,13 +59773,13 @@
   "qualified_only": false
  },
  "RU000A10C9W6": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-12-16T07:44:47Z",
   "issue_ratings": [],
   "issuer_ratings": [],
   "qualified_only": false
  },
  "RU000A10CAU2": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-12-16T07:44:47Z",
   "issue_ratings": [],
   "issuer_ratings": [
    {
@@ -59310,7 +59857,7 @@
   "coupon_kind": "fix"
  },
  "RU000A10CB66": {
-  "ts": "2026-11-26T09:18:19Z",
+  "ts": "2026-12-16T07:44:47Z",
   "issue_ratings": [
    {
     "agency": "Эксперт РА",
@@ -102295,6 +102842,212 @@
     "level": "aa(ru)",
     "date": "2026-08-18",
     "book": "Оценка собственной кредитоспособности национальная шкала (АКРА)"
+   }
+  ],
+  "qualified_only": false
+ },
+ "RU000A0NW1Y4": {
+  "ts": "2026-12-16T07:44:47Z",
+  "issue_ratings": [],
+  "issuer_ratings": [
+   {
+    "agency": "Эксперт РА",
+    "level": "ruAAA",
+    "date": "2026-01-27",
+    "book": "Национальная российская рейтинговая шкала"
+   },
+   {
+    "agency": "АКРА",
+    "level": "aa(ru)",
+    "date": "2026-01-28",
+    "book": "Оценка собственной кредитоспособности национальная шкала (АКРА)"
+   },
+   {
+    "agency": "Эксперт РА",
+    "level": "ruAA+",
+    "date": "2026-01-27",
+    "book": "Оценка собственной кредитоспособности национальная шкала, россия (Эксперт РА)"
+   },
+   {
+    "agency": "АКРА",
+    "level": "AAA(RU)",
+    "date": "2026-01-28",
+    "book": "Национальная шкала кредитных рейтингов для Российской Федерации"
+   }
+  ],
+  "qualified_only": false
+ },
+ "RU000A10GQV7": {
+  "ts": "2026-12-16T07:44:47Z",
+  "issue_ratings": [
+   {
+    "agency": "Эксперт РА",
+    "level": "ruAAA",
+    "date": "2026-12-16",
+    "book": "Национальная российская рейтинговая шкала"
+   },
+   {
+    "agency": "АКРА",
+    "level": "AAA(RU)",
+    "date": "2026-12-16",
+    "book": "Национальная шкала кредитных рейтингов для Российской Федерации"
+   }
+  ],
+  "issuer_ratings": [
+   {
+    "agency": "Эксперт РА",
+    "level": "Отозван",
+    "date": "2024-08-12",
+    "book": "Национальная российская рейтинговая шкала"
+   }
+  ],
+  "qualified_only": false,
+  "coupon_kind": "fix"
+ },
+ "RU000A10GU51": {
+  "ts": "2026-12-16T07:44:47Z",
+  "issue_ratings": [],
+  "issuer_ratings": [
+   {
+    "agency": "НКР",
+    "level": "AA-.ru",
+    "date": "2026-07-09",
+    "book": "Национальная шкала для РФ"
+   },
+   {
+    "agency": "НРА",
+    "level": "AA-|ru|",
+    "date": "2026-03-30",
+    "book": "Оценка собственной кредитоспособности (НРА)"
+   },
+   {
+    "agency": "Эксперт РА",
+    "level": "Отозван",
+    "date": "2018-06-21",
+    "book": "Национальная российская рейтинговая шкала"
+   },
+   {
+    "agency": "НКР",
+    "level": "aa-.ru",
+    "date": "2026-07-09",
+    "book": "Оценка собственной кредитоспособности (НКР)"
+   },
+   {
+    "agency": "НРА",
+    "level": "AA-|ru|",
+    "date": "2026-03-30",
+    "book": "Национальная рейтинговая шкала для Российской Федерации"
+   }
+  ],
+  "qualified_only": false
+ },
+ "RU000A0NX4R1": {
+  "ts": "2026-12-16T07:44:47Z",
+  "issue_ratings": [],
+  "issuer_ratings": [
+   {
+    "agency": "Эксперт РА",
+    "level": "ruAAA",
+    "date": "2026-01-27",
+    "book": "Национальная российская рейтинговая шкала"
+   },
+   {
+    "agency": "АКРА",
+    "level": "aa(ru)",
+    "date": "2026-01-28",
+    "book": "Оценка собственной кредитоспособности национальная шкала (АКРА)"
+   },
+   {
+    "agency": "Эксперт РА",
+    "level": "ruAA+",
+    "date": "2026-01-27",
+    "book": "Оценка собственной кредитоспособности национальная шкала, россия (Эксперт РА)"
+   },
+   {
+    "agency": "АКРА",
+    "level": "AAA(RU)",
+    "date": "2026-01-28",
+    "book": "Национальная шкала кредитных рейтингов для Российской Федерации"
+   }
+  ],
+  "qualified_only": false
+ },
+ "RU000A0NX4P5": {
+  "ts": "2026-12-16T07:44:47Z",
+  "issue_ratings": [],
+  "issuer_ratings": [
+   {
+    "agency": "Эксперт РА",
+    "level": "ruAAA",
+    "date": "2026-01-27",
+    "book": "Национальная российская рейтинговая шкала"
+   },
+   {
+    "agency": "АКРА",
+    "level": "aa(ru)",
+    "date": "2026-01-28",
+    "book": "Оценка собственной кредитоспособности национальная шкала (АКРА)"
+   },
+   {
+    "agency": "Эксперт РА",
+    "level": "ruAA+",
+    "date": "2026-01-27",
+    "book": "Оценка собственной кредитоспособности национальная шкала, россия (Эксперт РА)"
+   },
+   {
+    "agency": "АКРА",
+    "level": "AAA(RU)",
+    "date": "2026-01-28",
+    "book": "Национальная шкала кредитных рейтингов для Российской Федерации"
+   }
+  ],
+  "qualified_only": false
+ },
+ "RU000A10GNC4": {
+  "ts": "2026-12-16T07:44:47Z",
+  "issue_ratings": [],
+  "issuer_ratings": [
+   {
+    "agency": "НКР",
+    "level": "ESG-AAA",
+    "date": "2026-10-12",
+    "book": "Рейтинг ESG"
+   },
+   {
+    "agency": "АКРА",
+    "level": "AAA(RU)",
+    "date": "2026-05-19",
+    "book": "Национальная шкала кредитных рейтингов для Российской Федерации"
+   },
+   {
+    "agency": "НКР",
+    "level": "aaa.ru",
+    "date": "2026-10-12",
+    "book": "Оценка собственной кредитоспособности (НКР)"
+   },
+   {
+    "agency": "АКРА",
+    "level": "aaa(ru)",
+    "date": "2026-05-19",
+    "book": "Оценка собственной кредитоспособности национальная шкала (АКРА)"
+   },
+   {
+    "agency": "Эксперт РА",
+    "level": "ESG-AA+",
+    "date": "2025-10-30",
+    "book": "Рейтинг ESG"
+   },
+   {
+    "agency": "НКР",
+    "level": "AAA.ru",
+    "date": "2026-10-12",
+    "book": "Национальная шкала для РФ"
+   },
+   {
+    "agency": "НРА",
+    "level": "AAA.esg",
+    "date": "2026-12-14",
+    "book": "Шкала ESG рейтинга"
    }
   ],
   "qualified_only": false
